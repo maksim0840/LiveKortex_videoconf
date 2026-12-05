@@ -1,0 +1,271 @@
+.main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 2.5rem 1.25rem;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+}
+
+.main.embedded {
+  padding: 0;
+  overflow: visible;
+}
+
+.brand {
+  display: inline-flex;
+  border-radius: 0.5rem;
+}
+
+.brand img {
+  max-width: 100%;
+  height: auto;
+}
+
+.card {
+  width: 100%;
+  padding: 1.75rem;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 0.75rem;
+  background: #161616;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 16%);
+}
+
+.switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 0.5rem;
+  background: #111;
+}
+
+.modeLink {
+  padding: 0.625rem 0.5rem;
+  border-radius: 0.375rem;
+  color: rgb(255 255 255 / 60%);
+  text-align: center;
+  text-decoration: none;
+}
+
+.modeLink:hover {
+  color: #fff;
+  background: #222;
+}
+
+.modeLink[aria-current='page'] {
+  color: #fff;
+  background: #333;
+}
+
+.heading {
+  margin-block: 1.75rem;
+}
+
+.heading h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+.heading p,
+.hint,
+.alternative,
+.backLink {
+  color: rgb(255 255 255 / 60%);
+}
+
+.heading p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.form,
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.field label {
+  font-size: 0.875rem;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 0.5rem;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  line-height: 1.5;
+}
+
+.field input::placeholder {
+  color: rgb(255 255 255 / 35%);
+}
+
+.field input:hover {
+  border-color: rgb(255 255 255 / 30%);
+}
+
+.field input:focus-visible {
+  border-color: #ff8a75;
+  outline: 2px solid rgb(255 99 82 / 20%);
+  outline-offset: 1px;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: #ff8a75;
+}
+
+.passwordField {
+  position: relative;
+}
+
+.passwordField input {
+  padding-right: 6rem;
+}
+
+.visibilityButton {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  padding: 0.5rem;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: rgb(255 255 255 / 60%);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.visibilityButton:hover {
+  color: #fff;
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.error {
+  color: #ff9a80;
+}
+
+.form .submitButton {
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.75rem 1.25rem;
+  color: #24120f;
+  background-color: #ff6352;
+  background-image: linear-gradient(135deg, #ff9a80, #ff6352);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 25%),
+    0 4px 20px rgb(255 99 82 / 15%);
+  font-weight: 600;
+  transition: filter 180ms ease;
+}
+
+.form .submitButton:not(:disabled):hover {
+  background-color: #ff6352;
+  filter: brightness(1.08);
+}
+
+.form .submitButton:active {
+  filter: brightness(0.96);
+}
+
+.status {
+  margin: 0;
+  color: #ffc0ad;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.status:empty {
+  display: none;
+}
+
+.alternative {
+  margin: 1.5rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.alternative a {
+  color: #ff8a75;
+  text-decoration: none;
+}
+
+.alternative a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.backLink {
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: #fff;
+}
+
+.main a:focus-visible,
+.main button:focus-visible {
+  outline: 2px solid #ffc0ad;
+  outline-offset: 4px;
+}
+
+@media (max-width: 480px) {
+  .main {
+    padding: 1.5rem 1rem;
+  }
+
+  .card {
+    padding: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form .submitButton {
+    transition: none;
+  }
+}

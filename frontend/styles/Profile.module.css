@@ -1,0 +1,18 @@
+.main {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  min-height: 0;
+  overflow: auto;
+  padding: 1.5rem;
+}
+
+.main .backButton {
+  border: 1px solid rgb(255 255 255 / 15%);
+  text-decoration: none;
+}
+
+.main .backButton:focus-visible {
+  outline: 2px solid #ffc0ad;
+  outline-offset: 4px;
+}

@@ -3,6 +3,8 @@ import '@livekit/components-styles';
 import '@livekit/components-styles/prefabs';
 import type { Metadata, Viewport } from 'next';
 import { Toaster } from 'react-hot-toast';
+import { AuthProvider } from '@/lib/AuthProvider';
+import { ConferenceProvider } from '@/lib/ConferenceProvider';
 
 export const metadata: Metadata = {
   title: {
@@ -53,7 +55,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body data-lk-theme="default">
         <Toaster />
-        {children}
+        <AuthProvider>
+          <ConferenceProvider>{children}</ConferenceProvider>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -1,0 +1,23 @@
+name: livekortex-livekit
+
+services:
+  livekit:
+    image: livekit/livekit-server:v1.13.10
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        room:
+          auto_create: false
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          use_external_ip: true
+        keys:
+          "${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY in livekit_server/.env}": "${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET in livekit_server/.env}"
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"

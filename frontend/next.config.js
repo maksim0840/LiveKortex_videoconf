@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone',
   reactStrictMode: false,
   // Metadata must render in <head> on every route: browsers only read
   // <link rel="manifest"> from <head>, and the room pages render on demand.

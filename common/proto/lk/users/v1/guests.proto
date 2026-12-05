@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package lk.users.v1;
+
+import "google/protobuf/timestamp.proto";
+import "lk/users/v1/auth.proto";
+
+
+// ===== Модель =====
+
+message Guest {
+  string id = 1;
+  string display_name = 2;
+  string room_name = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  google.protobuf.Timestamp revoked_at = 6;
+}
+
+
+// ===== Запросы сервису users =====
+
+message CreateGuestRequest {
+  string display_name = 1;
+  string room_name = 2;
+}
+
+
+// ===== Ответы от сервиса users =====
+
+message CreateGuestResponse {
+  Guest guest = 1;
+  reserved 2;
+  reserved "guest_secret";
+  TokenPair tokens = 3;
+}
+
+
+// ===== Сервис (gRPC api) =====
+
+service GuestsService {
+  // Создаёт гостя и возвращает пару токенов для его доступа.
+  rpc CreateGuest(CreateGuestRequest) returns (CreateGuestResponse);
+}

@@ -1,0 +1,28 @@
+name: livekortex-edge
+
+services:
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in the root .env}
+      LIVEKIT_DOMAIN: ${LIVEKIT_DOMAIN:?Set LIVEKIT_DOMAIN in the root .env}
+      FRONTEND_PORT: ${FRONTEND_PORT:-3001}
+      GATEWAY_PORT: ${GATEWAY_PORT:-3000}
+      LIVEKIT_PORT: ${LIVEKIT_PORT:-7880}
+      NGINX_ENVSUBST_FILTER: '^(APP_DOMAIN|LIVEKIT_DOMAIN|FRONTEND_PORT|GATEWAY_PORT|LIVEKIT_PORT)$$'
+    volumes:
+      - type: bind
+        source: ${NGINX_TEMPLATE:-./nginx/https.conf.template}
+        target: /etc/nginx/templates/default.conf.template
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./nginx/certbot/conf:/etc/letsencrypt:ro
+      - ./nginx/certbot/www:/var/www/certbot:ro
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"

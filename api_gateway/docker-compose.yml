@@ -1,0 +1,38 @@
+name: livekortex-api-gateway
+
+services:
+  api-gateway:
+    image: livekortex/api-gateway:local
+    build:
+      context: ..
+      dockerfile: api_gateway/Dockerfile
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ${GATEWAY_ENV_FILE:-.env}
+    environment:
+      GATEWAY_HOST: 0.0.0.0
+      GATEWAY_PORT: 3000
+      USERS_GRPC_TARGET: users:50051
+      LIVEKIT_API_URL: ${LIVEKIT_API_URL:-http://host.docker.internal:7880}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-3000}:3000"
+    networks:
+      - livekortex
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/openapi.json', timeout=3).close()
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+networks:
+  livekortex:
+    external: true
+    name: ${LIVEKORTEX_NETWORK:-livekortex}

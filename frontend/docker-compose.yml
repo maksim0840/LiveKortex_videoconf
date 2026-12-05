@@ -1,0 +1,40 @@
+name: livekortex-frontend
+
+services:
+  frontend:
+    image: livekortex/frontend:local
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_SHOW_SETTINGS_MENU: ${NEXT_PUBLIC_SHOW_SETTINGS_MENU:-false}
+        NEXT_PUBLIC_LK_RECORD_ENDPOINT: ${NEXT_PUBLIC_LK_RECORD_ENDPOINT:-}
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: ${FRONTEND_ENV_FILE:-.env.local}
+        required: false
+    environment:
+      API_GATEWAY_URL: ${API_GATEWAY_DOCKER_URL:-http://api-gateway:3000}
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3001}:3000"
+    networks:
+      - livekortex
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:3000').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+networks:
+  livekortex:
+    external: true
+    name: ${LIVEKORTEX_NETWORK:-livekortex}

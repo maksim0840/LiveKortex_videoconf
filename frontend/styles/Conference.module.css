@@ -1,0 +1,192 @@
+.loadingScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 2rem;
+  background: var(--lk-bg, #111);
+  color: var(--lk-fg, #fff);
+  text-align: center;
+}
+
+.loadingScreen p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingScreen svg {
+    animation: none;
+  }
+}
+
+.createAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 100%;
+  padding: 1rem;
+}
+
+.error {
+  max-width: 420px;
+  margin: 0;
+  color: #ff9a80;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.loginDialog {
+  position: fixed;
+  width: min(440px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 3rem 0 0;
+  overflow: auto;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+
+.loginDialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+  backdrop-filter: blur(4px);
+}
+
+.loginDialog.loadingDialog {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.loginDialog .closeButton {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 15%);
+  font-size: 1.5rem;
+}
+
+.loginDialog .closeButton:focus-visible {
+  outline: 2px solid #ffc0ad;
+  outline-offset: 3px;
+}
+
+.statusPage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  min-height: 0;
+  padding: 2rem;
+  overflow: auto;
+}
+
+.statusPage p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.actions a {
+  text-decoration: none;
+}
+
+.guestCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 2rem;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 0.75rem;
+  background: #161616;
+}
+
+.guestCard h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+.guestNameLabel {
+  font-size: 0.875rem;
+  margin-bottom: -0.75rem;
+}
+
+.guestCard > input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 0.5rem;
+  background: #111;
+  color: #fff;
+  font: inherit;
+}
+
+.guestCard > input:focus-visible {
+  outline: 2px solid #ff9a80;
+  outline-offset: 2px;
+}
+
+.rememberName {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.rememberName input {
+  width: 20px;
+  height: 20px;
+  accent-color: #ff8a75;
+}
+
+.guestCard .guestContinue {
+  padding: 0.75rem;
+  color: #24120f;
+  background: linear-gradient(135deg, #ff9a80, #ff6352);
+}
+
+.guestCard .guestContinue:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.guestCard .guestSignIn {
+  padding: 0.75rem;
+  text-decoration: none;
+}
+
+.guestHint {
+  margin: 0;
+  color: rgb(255 255 255 / 60%);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .guestCard {
+    padding: 1.25rem;
+  }
+}

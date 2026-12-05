@@ -1,0 +1,40 @@
+name: livekortex-users
+
+services:
+  users:
+    image: livekortex/users:local
+    build:
+      context: ..
+      dockerfile: users/Dockerfile
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ${USERS_ENV_FILE:-.env}
+    environment:
+      USERS_GRPC_HOST: 0.0.0.0
+      USERS_GRPC_PORT: 50051
+      POSTGRES_HOST: ${POSTGRES_DOCKER_HOST:-postgres}
+      POSTGRES_PORT: ${POSTGRES_DOCKER_PORT:-5432}
+    command:
+      - sh
+      - -c
+      - alembic -c /app/users/alembic.ini upgrade head && exec python -m app.main
+    ports:
+      - "127.0.0.1:${USERS_GRPC_PORT:-50051}:50051"
+    networks:
+      - livekortex
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import socket; socket.create_connection(('127.0.0.1', 50051), timeout=3).close()
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  livekortex:
+    external: true
+    name: ${LIVEKORTEX_NETWORK:-livekortex}

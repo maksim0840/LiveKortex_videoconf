@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package lk.users.v1;
+
+import "google/protobuf/timestamp.proto";
+import "lk/users/v1/auth.proto";
+
+
+// ===== Запросы сервису users =====
+
+message BeginTotpSetupRequest {
+  string password = 1;
+}
+
+message ConfirmTotpSetupRequest {
+  string code = 1;
+}
+
+message VerifyTotpLoginRequest {
+  string challenge_token = 1;
+  string code = 2;
+}
+
+message DisableTotpRequest {
+  string password = 1;
+  string code = 2;
+}
+
+
+// ===== Ответы от сервиса users =====
+
+message BeginTotpSetupResponse {
+  string provisioning_uri = 1;
+  string secret = 2;
+}
+
+message ConfirmTotpSetupResponse {
+  bool two_factor_enabled = 1;
+  google.protobuf.Timestamp confirmed_at = 2;
+}
+
+message VerifyTotpLoginResponse {
+  TokenPair tokens = 1;
+}
+
+message DisableTotpResponse {}
+
+
+// ===== Сервис (gRPC api) =====
+
+service TotpService {
+  // Настройка, подтверждение и отключение требуют JWT доступа пользователя
+  // в metadata authorization: Bearer <access_token>. Владелец определяется по JWT.
+  rpc BeginTotpSetup(BeginTotpSetupRequest) returns (BeginTotpSetupResponse);
+  rpc ConfirmTotpSetup(ConfirmTotpSetupRequest) returns (ConfirmTotpSetupResponse);
+  // Завершает вход по временному TOTP-токену; JWT доступа ещё не требуется.
+  rpc VerifyTotpLogin(VerifyTotpLoginRequest) returns (VerifyTotpLoginResponse);
+  rpc DisableTotp(DisableTotpRequest) returns (DisableTotpResponse);
+}

@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package lk.users.v1;
+
+import "google/protobuf/timestamp.proto";
+
+
+// ===== Модели =====
+
+message TokenPair {
+  string access_token = 1;
+  string refresh_token = 2;
+  string token_type = 3;
+  google.protobuf.Timestamp access_token_expires_at = 4;
+  google.protobuf.Timestamp refresh_token_expires_at = 5;
+  google.protobuf.Timestamp session_expires_at = 6;
+  string session_id = 7;
+}
+
+message TotpLoginChallenge {
+  string challenge_token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+
+// ===== Запросы сервису users =====
+
+message UserLoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message RefreshTokensRequest {
+  string refresh_token = 1;
+}
+
+message LogoutRequest {
+  string refresh_token = 1;
+}
+
+
+// ===== Ответы от сервиса users =====
+
+message UserLoginResponse {
+  oneof result {
+    TokenPair tokens = 1;
+    TotpLoginChallenge totp_challenge = 2;
+  }
+}
+
+message RefreshTokensResponse {
+  TokenPair tokens = 1;
+}
+
+message LogoutResponse {}
+
+message AuthenticateRequest {}
+
+message AuthenticateResponse {
+  string subject_id = 1;
+  string subject_type = 2;
+  string session_id = 3;
+  string role = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  string room_name = 6;
+  string display_name = 7;
+}
+
+
+// ===== Сервис (gRPC api) =====
+
+service AuthService {
+  rpc Authenticate(AuthenticateRequest) returns (AuthenticateResponse);
+  // Вход возвращает пару токенов либо требование подтвердить TOTP.
+  rpc Login(UserLoginRequest) returns (UserLoginResponse);
+  rpc RefreshTokens(RefreshTokensRequest) returns (RefreshTokensResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+}

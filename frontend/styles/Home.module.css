@@ -9,6 +9,104 @@
   flex-grow: 1;
 }
 
+.accountMenu {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  max-width: calc(100% - 3rem);
+}
+
+.accountControls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.accountEmail {
+  min-width: 0;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 65%);
+}
+
+.accountError {
+  max-width: 320px;
+  color: #ff9a80;
+  font-size: 0.8125rem;
+}
+
+.accountError button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.main .profileButton {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 0.5rem;
+  color: rgb(255 255 255 / 85%);
+  text-decoration: none;
+}
+
+.main .logoutButton {
+  min-height: 44px;
+  flex-shrink: 0;
+  border: 1px solid rgb(255 255 255 / 15%);
+}
+
+.main .profileButton:focus-visible,
+.main .logoutButton:focus-visible {
+  outline: 2px solid #ffc0ad;
+  outline-offset: 4px;
+}
+
+.main .createConferenceButton {
+  padding: 0.78125rem 1.25rem;
+  font-size: 1.25rem;
+  color: #24120f;
+  background-color: #ff6352;
+  background-image: linear-gradient(135deg, #ff9a80, #ff6352);
+  border-radius: 0.625rem;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 25%),
+    0 6px 24px rgb(255 99 82 / 20%);
+  transition:
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.main .createConferenceButton:not(:disabled):hover {
+  background-color: #ff6352;
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    0 8px 30px rgb(255 99 82 / 30%);
+}
+
+.main .createConferenceButton:focus-visible {
+  outline: 2px solid #ffc0ad;
+  outline-offset: 4px;
+}
+
+.main .createConferenceButton:active {
+  filter: brightness(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main .createConferenceButton {
+    transition: none;
+  }
+}
+
 .tabContainer {
   width: 100%;
   max-width: 500px;
