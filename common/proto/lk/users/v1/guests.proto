@@ -26,13 +26,21 @@ message CreateGuestRequest {
 }
 
 
+message GetGuestByIdRequest {
+  string guest_id = 1;
+}
+
+
 // ===== Ответы от сервиса users =====
 
 message CreateGuestResponse {
   Guest guest = 1;
-  reserved 2;
-  reserved "guest_secret";
-  TokenPair tokens = 3;
+  TokenPair tokens = 2;
+}
+
+
+message GetGuestByIdResponse {
+  Guest guest = 1;
 }
 
 
@@ -41,4 +49,5 @@ message CreateGuestResponse {
 service GuestsService {
   // Создаёт гостя и возвращает пару токенов для его доступа.
   rpc CreateGuest(CreateGuestRequest) returns (CreateGuestResponse);
+  rpc GetGuestById(GetGuestByIdRequest) returns (GetGuestByIdResponse);
 }

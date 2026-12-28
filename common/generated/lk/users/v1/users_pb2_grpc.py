@@ -41,6 +41,11 @@ class UsersServiceStub:
                 request_serializer=lk_dot_users_dot_v1_dot_users__pb2.RegisterUserRequest.SerializeToString,
                 response_deserializer=lk_dot_users_dot_v1_dot_users__pb2.RegisterUserResponse.FromString,
                 _registered_method=True)
+        self.GetUserById = channel.unary_unary(
+                '/lk.users.v1.UsersService/GetUserById',
+                request_serializer=lk_dot_users_dot_v1_dot_users__pb2.GetUserByIdRequest.SerializeToString,
+                response_deserializer=lk_dot_users_dot_v1_dot_users__pb2.GetUserByIdResponse.FromString,
+                _registered_method=True)
 
 
 class UsersServiceServicer:
@@ -54,6 +59,12 @@ class UsersServiceServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetUserById(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_UsersServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -61,6 +72,11 @@ def add_UsersServiceServicer_to_server(servicer, server):
                     servicer.RegisterUser,
                     request_deserializer=lk_dot_users_dot_v1_dot_users__pb2.RegisterUserRequest.FromString,
                     response_serializer=lk_dot_users_dot_v1_dot_users__pb2.RegisterUserResponse.SerializeToString,
+            ),
+            'GetUserById': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetUserById,
+                    request_deserializer=lk_dot_users_dot_v1_dot_users__pb2.GetUserByIdRequest.FromString,
+                    response_serializer=lk_dot_users_dot_v1_dot_users__pb2.GetUserByIdResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -92,6 +108,33 @@ class UsersService:
             '/lk.users.v1.UsersService/RegisterUser',
             lk_dot_users_dot_v1_dot_users__pb2.RegisterUserRequest.SerializeToString,
             lk_dot_users_dot_v1_dot_users__pb2.RegisterUserResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetUserById(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/lk.users.v1.UsersService/GetUserById',
+            lk_dot_users_dot_v1_dot_users__pb2.GetUserByIdRequest.SerializeToString,
+            lk_dot_users_dot_v1_dot_users__pb2.GetUserByIdResponse.FromString,
             options,
             channel_credentials,
             insecure,

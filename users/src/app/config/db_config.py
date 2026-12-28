@@ -23,7 +23,6 @@ class DbSettings(BaseSettings):
     # Собираем ссылку для подключения к базе данных
     @property
     def database_url(self) -> URL:
-        # URL.create safely handles special characters in credentials.
         return URL.create(
             "postgresql+psycopg",
             username=self.postgres_user,

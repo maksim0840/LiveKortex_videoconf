@@ -26,9 +26,19 @@ message RegisterUserRequest {
 }
 
 
+message GetUserByIdRequest {
+  string user_id = 1;
+}
+
+
 // ===== Ответы от сервиса users =====
 
 message RegisterUserResponse {
+  User user = 1;
+}
+
+
+message GetUserByIdResponse {
   User user = 1;
 }
 
@@ -37,4 +47,5 @@ message RegisterUserResponse {
 
 service UsersService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
+  rpc GetUserById(GetUserByIdRequest) returns (GetUserByIdResponse);
 }

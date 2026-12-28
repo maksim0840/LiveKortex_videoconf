@@ -1,8 +1,11 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr
+
+
+RefreshToken = Annotated[SecretStr, Field(min_length=1, max_length=256)]
 
 
 class UserLoginRequest(BaseModel):
@@ -15,13 +18,13 @@ class UserLoginRequest(BaseModel):
 class RefreshTokensRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
 
-    refresh_token: SecretStr = Field(min_length=1, max_length=256)
+    refresh_token: RefreshToken
 
 
 class LogoutRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
 
-    refresh_token: SecretStr = Field(min_length=1, max_length=256)
+    refresh_token: RefreshToken
 
 
 class TokenPair(BaseModel):

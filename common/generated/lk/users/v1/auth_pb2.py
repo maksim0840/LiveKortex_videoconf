@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x16lk/users/v1/auth.proto\x12\x0blk.users.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x93\x02\n\tTokenPair\x12\x14\n\x0c\x61\x63\x63\x65ss_token\x18\x01 \x01(\t\x12\x15\n\rrefresh_token\x18\x02 \x01(\t\x12\x12\n\ntoken_type\x18\x03 \x01(\t\x12;\n\x17\x61\x63\x63\x65ss_token_expires_at\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12<\n\x18refresh_token_expires_at\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x36\n\x12session_expires_at\x18\x06 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x12\n\nsession_id\x18\x07 \x01(\t\"]\n\x12TotpLoginChallenge\x12\x17\n\x0f\x63hallenge_token\x18\x01 \x01(\t\x12.\n\nexpires_at\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"3\n\x10UserLoginRequest\x12\r\n\x05\x65mail\x18\x01 \x01(\t\x12\x10\n\x08password\x18\x02 \x01(\t\"-\n\x14RefreshTokensRequest\x12\x15\n\rrefresh_token\x18\x01 \x01(\t\"&\n\rLogoutRequest\x12\x15\n\rrefresh_token\x18\x01 \x01(\t\"\x82\x01\n\x11UserLoginResponse\x12(\n\x06tokens\x18\x01 \x01(\x0b\x32\x16.lk.users.v1.TokenPairH\x00\x12\x39\n\x0etotp_challenge\x18\x02 \x01(\x0b\x32\x1f.lk.users.v1.TotpLoginChallengeH\x00\x42\x08\n\x06result\"?\n\x15RefreshTokensResponse\x12&\n\x06tokens\x18\x01 \x01(\x0b\x32\x16.lk.users.v1.TokenPair\"\x10\n\x0eLogoutResponse\"\x15\n\x13\x41uthenticateRequest\"\xbb\x01\n\x14\x41uthenticateResponse\x12\x12\n\nsubject_id\x18\x01 \x01(\t\x12\x14\n\x0csubject_type\x18\x02 \x01(\t\x12\x12\n\nsession_id\x18\x03 \x01(\t\x12\x0c\n\x04role\x18\x04 \x01(\t\x12.\n\nexpires_at\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x11\n\troom_name\x18\x06 \x01(\t\x12\x14\n\x0c\x64isplay_name\x18\x07 \x01(\t2\xc5\x02\n\x0b\x41uthService\x12S\n\x0c\x41uthenticate\x12 .lk.users.v1.AuthenticateRequest\x1a!.lk.users.v1.AuthenticateResponse\x12\x46\n\x05Login\x12\x1d.lk.users.v1.UserLoginRequest\x1a\x1e.lk.users.v1.UserLoginResponse\x12V\n\rRefreshTokens\x12!.lk.users.v1.RefreshTokensRequest\x1a\".lk.users.v1.RefreshTokensResponse\x12\x41\n\x06Logout\x12\x1a.lk.users.v1.LogoutRequest\x1a\x1b.lk.users.v1.LogoutResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x16lk/users/v1/auth.proto\x12\x0blk.users.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x93\x02\n\tTokenPair\x12\x14\n\x0c\x61\x63\x63\x65ss_token\x18\x01 \x01(\t\x12\x15\n\rrefresh_token\x18\x02 \x01(\t\x12\x12\n\ntoken_type\x18\x03 \x01(\t\x12;\n\x17\x61\x63\x63\x65ss_token_expires_at\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12<\n\x18refresh_token_expires_at\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x36\n\x12session_expires_at\x18\x06 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x12\n\nsession_id\x18\x07 \x01(\t\"]\n\x12TotpLoginChallenge\x12\x17\n\x0f\x63hallenge_token\x18\x01 \x01(\t\x12.\n\nexpires_at\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"+\n\x13\x41uthenticateRequest\x12\x14\n\x0c\x61\x63\x63\x65ss_token\x18\x01 \x01(\t\"3\n\x10UserLoginRequest\x12\r\n\x05\x65mail\x18\x01 \x01(\t\x12\x10\n\x08password\x18\x02 \x01(\t\"-\n\x14RefreshTokensRequest\x12\x15\n\rrefresh_token\x18\x01 \x01(\t\"&\n\rLogoutRequest\x12\x15\n\rrefresh_token\x18\x01 \x01(\t\"\x82\x01\n\x11UserLoginResponse\x12(\n\x06tokens\x18\x01 \x01(\x0b\x32\x16.lk.users.v1.TokenPairH\x00\x12\x39\n\x0etotp_challenge\x18\x02 \x01(\x0b\x32\x1f.lk.users.v1.TotpLoginChallengeH\x00\x42\x08\n\x06result\"?\n\x15RefreshTokensResponse\x12&\n\x06tokens\x18\x01 \x01(\x0b\x32\x16.lk.users.v1.TokenPair\"\x10\n\x0eLogoutResponse\"\xbb\x01\n\x14\x41uthenticateResponse\x12\x12\n\nsubject_id\x18\x01 \x01(\t\x12\x14\n\x0csubject_type\x18\x02 \x01(\t\x12\x12\n\nsession_id\x18\x03 \x01(\t\x12\x0c\n\x04role\x18\x04 \x01(\t\x12.\n\nexpires_at\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x11\n\troom_name\x18\x06 \x01(\t\x12\x14\n\x0c\x64isplay_name\x18\x07 \x01(\t2\xc5\x02\n\x0b\x41uthService\x12S\n\x0c\x41uthenticate\x12 .lk.users.v1.AuthenticateRequest\x1a!.lk.users.v1.AuthenticateResponse\x12\x46\n\x05Login\x12\x1d.lk.users.v1.UserLoginRequest\x1a\x1e.lk.users.v1.UserLoginResponse\x12V\n\rRefreshTokens\x12!.lk.users.v1.RefreshTokensRequest\x1a\".lk.users.v1.RefreshTokensResponse\x12\x41\n\x06Logout\x12\x1a.lk.users.v1.LogoutRequest\x1a\x1b.lk.users.v1.LogoutResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -36,22 +36,22 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_TOKENPAIR']._serialized_end=348
   _globals['_TOTPLOGINCHALLENGE']._serialized_start=350
   _globals['_TOTPLOGINCHALLENGE']._serialized_end=443
-  _globals['_USERLOGINREQUEST']._serialized_start=445
-  _globals['_USERLOGINREQUEST']._serialized_end=496
-  _globals['_REFRESHTOKENSREQUEST']._serialized_start=498
-  _globals['_REFRESHTOKENSREQUEST']._serialized_end=543
-  _globals['_LOGOUTREQUEST']._serialized_start=545
-  _globals['_LOGOUTREQUEST']._serialized_end=583
-  _globals['_USERLOGINRESPONSE']._serialized_start=586
-  _globals['_USERLOGINRESPONSE']._serialized_end=716
-  _globals['_REFRESHTOKENSRESPONSE']._serialized_start=718
-  _globals['_REFRESHTOKENSRESPONSE']._serialized_end=781
-  _globals['_LOGOUTRESPONSE']._serialized_start=783
-  _globals['_LOGOUTRESPONSE']._serialized_end=799
-  _globals['_AUTHENTICATEREQUEST']._serialized_start=801
-  _globals['_AUTHENTICATEREQUEST']._serialized_end=822
-  _globals['_AUTHENTICATERESPONSE']._serialized_start=825
-  _globals['_AUTHENTICATERESPONSE']._serialized_end=1012
-  _globals['_AUTHSERVICE']._serialized_start=1015
-  _globals['_AUTHSERVICE']._serialized_end=1340
+  _globals['_AUTHENTICATEREQUEST']._serialized_start=445
+  _globals['_AUTHENTICATEREQUEST']._serialized_end=488
+  _globals['_USERLOGINREQUEST']._serialized_start=490
+  _globals['_USERLOGINREQUEST']._serialized_end=541
+  _globals['_REFRESHTOKENSREQUEST']._serialized_start=543
+  _globals['_REFRESHTOKENSREQUEST']._serialized_end=588
+  _globals['_LOGOUTREQUEST']._serialized_start=590
+  _globals['_LOGOUTREQUEST']._serialized_end=628
+  _globals['_USERLOGINRESPONSE']._serialized_start=631
+  _globals['_USERLOGINRESPONSE']._serialized_end=761
+  _globals['_REFRESHTOKENSRESPONSE']._serialized_start=763
+  _globals['_REFRESHTOKENSRESPONSE']._serialized_end=826
+  _globals['_LOGOUTRESPONSE']._serialized_start=828
+  _globals['_LOGOUTRESPONSE']._serialized_end=844
+  _globals['_AUTHENTICATERESPONSE']._serialized_start=847
+  _globals['_AUTHENTICATERESPONSE']._serialized_end=1034
+  _globals['_AUTHSERVICE']._serialized_start=1037
+  _globals['_AUTHSERVICE']._serialized_end=1362
 # @@protoc_insertion_point(module_scope)

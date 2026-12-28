@@ -8,7 +8,7 @@ import sys
 from pydantic import BaseModel, TypeAdapter
 
 root = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(root / 'api_gateway/src'), str(root / 'common/generated')]
+sys.path[:0] = [str(root / 'api_gateway/src'), str(root / 'common/generated'), str(root / 'common/src')]
 
 from app.main import app
 from app.schemas import auth_schemas, conference_schemas, guest_schemas, totp_schemas, user_schemas
@@ -33,6 +33,10 @@ def adapter(value):
 records = json.load(sys.stdin)
 for record in records:
     operation = schema['paths'][record['path']][record['method'].lower()]
+    if record['path'].startswith('/api/v1/conference/'):
+        authorization = record.get('headers', {}).get('Authorization', '')
+        if not authorization.startswith('Bearer ') or not authorization[7:]:
+            raise ValueError('Missing Bearer authorization')
     body_schema = operation['requestBody']['content']['application/json']['schema']
     TypeAdapter(adapter(body_schema)).validate_python(record['body'])
     response = operation['responses'][str(record['status'])]

@@ -1,0 +1,36 @@
+{
+  "reference": "reference.png",
+  "shared": "Use case: style-transfer. Asset: square app icon for Live Kortex, a separate app built on LiveKit. Input image 1 is the exact approved emblem and an EDIT TARGET, not an inspiration for inventing a new symbol. Preserve its identity precisely: exactly two complementary interlocking thick stepped bracket-shaped figures, off-white at upper-left and coral at lower-right, the same rotational arrangement, number and positions of stair steps, endpoints, outer silhouette, substantial central black negative space, openings and overall proportions. Keep the same front-facing orientation, position, emblem scale and generous black margins as the input. Change ONLY the rendering style specified below. Never rotate, rearrange, add or delete either figure or redesign the icon. No letters, no text, labels, frame, background objects, badges, extra squares or nodes, unrelated geometry, scene or mockup. Background remains uniform near-black #070707, with off-white and coral #FF6352 identity colors. Crisp controlled production-quality graphic, square canvas, one icon only. The core shapes must still be immediately recognized as the attached original at browser favicon sizes.",
+  "variants": [
+    {
+      "id": "01-flat",
+      "title": "01 · Чистая геометрия",
+      "direction": "Render the exact two shapes as perfectly FLAT vector-like solid fills. Off-white #F0F0F0 and coral #FF6352, constant uniform color, absolutely no visible texture, gradient, glow, lighting, bevel or shadow. Strict sharp right-angle stair-step corners, precise clean edges. This is a polished, optically balanced, icon-ready faithful cleanup of the supplied emblem. Preserve all shapes and geometry.",
+      "description": "Плоские заливки, чёткие прямые углы и строгая геометрия."
+    },
+    {
+      "id": "02-rounded",
+      "title": "02 · Мягкие углы",
+      "direction": "Render the exact same two stepped figures with modest consistent CORNER ROUNDING on the outer corners and internal bends, radius about 12-15 percent of the band thickness. Keep every stair step, the same outline footprint and openings. Flat uniform off-white and coral fills, no gradient, shadows, glow or volume. The result should be a slightly friendlier contemporary digital app icon while clearly preserving the original stepped interlocking geometry, not turning it into generic chain links or a circle.",
+      "description": "Исходные ступени сохранены, углы умеренно скруглены."
+    },
+    {
+      "id": "03-gradient",
+      "title": "03 · Мягкий градиент",
+      "direction": "Keep the exact SHARP stepped silhouette and positions, and add restrained smooth digital COLOR GRADIENTS inside the two flat shapes only. Upper-left figure transitions subtly from bright white at top-left to cool light gray at bottom-right. Lower-right figure transitions from warm peach-coral at upper-left to saturated LiveKit coral at lower-right. No depth, bevel, shadows, outlines, glare, texture or glow. Background stays pure near-black. The gradients should be tastefully visible, clean and even, keeping broad high-contrast shapes readable at tiny size.",
+      "description": "Лёгкие переходы белого и кораллового внутри исходных фигур."
+    },
+    {
+      "id": "04-relief",
+      "title": "04 · Неглубокий рельеф",
+      "direction": "Preserve the exact stepped front silhouette and front-facing camera. Give both solid figures a very SHALLOW SATIN RELIEF, with a narrow crisp bevel on their existing edges, subtle upper-left lighting and minimal depth visible only at the rim. Off-white satin ceramic appearance on the upper-left figure and coral matte polymer on the lower-right figure. Clean smooth surfaces without texture or grain. No perspective rotation, no floating blocks, no thick extrusion, no wide shadows, no new geometry. Background near-black and original footprint unchanged. A restrained tactile interpretation that still looks like an app icon, not a product photograph.",
+      "description": "Тонкая фаска и сдержанный объём при том же фронтальном силуэте."
+    },
+    {
+      "id": "05-outline",
+      "title": "05 · Контурное исполнение",
+      "direction": "Convert the exact two supplied stepped figures into bold DOUBLE-PATH CONTOUR silhouettes: trace each figure's existing outer and inner boundaries with a thick continuous stroke, leaving its former filled band interior near-black. Use off-white strokes for the upper-left figure and coral strokes for the lower-right figure. Stroke thickness approximately 20-25 percent of the original band thickness, thick enough to read as an icon. Preserve all original corners, steps, endpoints, orientations and overall footprint; square crisp stroke joins. No thin hairlines, no neon, glow, gradients, shadows or fills. This must look like the SAME two shapes in an outlined technical rendering, not two new line symbols.",
+      "description": "Те же две фигуры, выполненные толстыми белым и коралловым контурами."
+    }
+  ]
+}

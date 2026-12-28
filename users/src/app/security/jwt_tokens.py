@@ -3,8 +3,6 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from hashlib import sha256
 import secrets
-from math import isfinite
-from typing import Literal
 from uuid import UUID, uuid4
 
 from cryptography.hazmat.primitives import serialization
@@ -12,7 +10,8 @@ from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
 import jwt
 
 from app.config.token_config import TokenSettings
-from app.exceptions.security_exceptions import InvalidAccessTokenError, InvalidTotpChallengeError
+from app.exceptions.security_exceptions import InvalidTotpChallengeError
+from livekortex_common.security.jwt_token_decoder import decode_claims
 
 
 def generate_refresh_token() -> str:
@@ -21,18 +20,6 @@ def generate_refresh_token() -> str:
 
 def hash_refresh_token(token: str) -> str:
     return sha256(token.encode()).hexdigest()
-
-
-# Содержимое JWT токена общего пользования
-@dataclass(frozen=True)
-class AccessTokenClaims:
-    subject_id: UUID
-    subject_type: Literal["user", "guest"]
-    role: str
-    session_id: UUID
-    expires_at: datetime
-    authentication_methods: tuple[str, ...] = ()
-    room_name: str | None = None
 
 
 # Содержимое JWT токена для TOTP авторизации
@@ -44,7 +31,7 @@ class TotpChallengeClaims:
     last_used_step: int | None
 
 
-# Выпуск и чтение JWT токенов
+# Выпуск JWT токенов
 class JwtTokenIssuer:
     def __init__(self, settings: TokenSettings) -> None:
         # Загружаем приватный RSA ключ
@@ -110,38 +97,12 @@ class JwtTokenIssuer:
         return jwt.encode(claims, self._private_key, algorithm="RS256", headers={"typ": "totp+jwt"})
 
 
-    # Проверияем информацию JWT токена общего назначения и декодируем его содержимое
-    def decode_access_token(self, token: str) -> AccessTokenClaims:
-        try:
-            claims = self._decode_claims(
-                token, audience=self.access_audience, token_use="access", token_type="JWT",
-                required=["subject_type", "role", "sid"],
-            )
-            if claims["subject_type"] not in ("user", "guest"):
-                raise ValueError("Invalid subject type")
-            if not isinstance(claims["role"], str) or not claims["role"]:
-                raise ValueError("Invalid role")
-            methods = claims.get("amr", [])
-            if not isinstance(methods, list) or any(not isinstance(item, str) or not item for item in methods):
-                raise ValueError("Invalid authentication methods")
-            room_name = claims.get("room_name")
-            if "room_name" in claims and (not isinstance(room_name, str) or not room_name):
-                raise ValueError("Invalid room name")
-            return AccessTokenClaims(
-                subject_id=UUID(claims["sub"]), subject_type=claims["subject_type"],
-                role=claims["role"], session_id=UUID(claims["sid"]),
-                expires_at=datetime.fromtimestamp(claims["exp"], timezone.utc),
-                authentication_methods=tuple(methods), room_name=room_name,
-            )
-        except (jwt.InvalidTokenError, ValueError, TypeError, KeyError, AttributeError, OverflowError, OSError) as error:
-            raise InvalidAccessTokenError("Invalid access token") from error
-
-
     # Проверияем информацию JWT токена TOTP аутентификации и декодируем его содержимое
     def decode_totp_challenge(self, token: str) -> TotpChallengeClaims:
         try:
-            claims = self._decode_claims(
-                token, audience=self.totp_audience, token_use="totp_login", token_type="totp+jwt",
+            claims = decode_claims(
+                token, public_key_pem=self.public_key_pem, issuer=self.issuer, audience=self.totp_audience,
+                token_use="totp_login", token_type="totp+jwt",
                 required=["credential_version"],
             )
             version = claims["credential_version"]
@@ -159,30 +120,6 @@ class JwtTokenIssuer:
             )
         except (jwt.InvalidTokenError, ValueError, TypeError, KeyError, AttributeError, OverflowError, OSError) as error:
             raise InvalidTotpChallengeError("Invalid TOTP login challenge") from error
-
-    # Общие проверки токенов
-    def _decode_claims(
-        self, token: str, *, audience: str, token_use: str, token_type: str, required: list[str],
-    ) -> dict:
-        claims = jwt.decode(
-            token, self.public_key_pem, algorithms=["RS256"], audience=audience, issuer=self.issuer,
-            options={
-                "require": ["sub", "iss", "aud", "iat", "nbf", "exp", "jti", "token_use", *required],
-                "strict_aud": True,
-            },
-        )
-        if jwt.get_unverified_header(token).get("typ") != token_type or claims["token_use"] != token_use:
-            raise ValueError("Unexpected token type")
-        UUID(claims["sub"])
-        UUID(claims["jti"])
-        for field in ("iat", "nbf", "exp"):
-            value = claims[field]
-            if type(value) not in (int, float) or not isfinite(value):
-                raise ValueError("Invalid token timestamp")
-            datetime.fromtimestamp(value, timezone.utc)
-        if claims["exp"] <= claims["iat"] or claims["exp"] <= claims["nbf"]:
-            raise ValueError("Invalid token lifetime")
-        return claims
 
 
 # Создаём объект класса 1 раз, чтобы не перечитывать сложные параметры при каждом вызове конструктора

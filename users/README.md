@@ -8,10 +8,10 @@ JWT доступа позволяет обращаться к API. Refresh-то�
 
 Срок каждого нового JWT также ограничиваем окончанием сессии, а у гостя — ещё и окончанием гостевого доступа. Регулярно обновляющий токены пользователь может работать до 30 дней; после 7 дней без обновления потребуется повторный вход. Для гостя пять часов — общий предел доступа, а не срок одного JWT. Отзыв сессии запрещает обновление и использование её JWT в защищённых API. Gateway подключён к выпуску, обновлению, отзыву и проверке активной сессии через gRPC.
 
-Для начала настройки, подтверждения и отключения TOTP передаётся JWT доступа зарегистрированного пользователя в gRPC metadata `authorization: Bearer <access_token>`. Временный TOTP-токен используется только в `VerifyTotpLogin`. `CreateGuest` возвращает гостя и пару токенов.
+Для начала настройки, подтверждения и отключения TOTP передаётся JWT доступа зарегистрированного пользователя в поле `access_token` protobuf-запроса. Временный TOTP-токен используется только в `VerifyTotpLogin`. `CreateGuest` возвращает гостя и пару токенов.
 
-`AuthService.Authenticate` принимает пустой protobuf-запрос и access JWT в metadata
-`authorization: Bearer <access_token>`. Проверяет подпись, срок JWT, владельца
+`AuthService.Authenticate` принимает access JWT в поле `access_token` запроса
+`AuthenticateRequest`. Проверяет подпись, срок JWT, владельца
 и активность сессии, доступность учётной записи или гостевого доступа. Возвращает
 идентификаторы владельца и сессии, тип владельца, текущие роль, имя, комнату гостя
 и предельный срок доступа. TOTP-операции используют ту же проверку активной сессии.
@@ -25,7 +25,7 @@ JWT доступа позволяет обращаться к API. Refresh-то�
 python3 -m venv users/venv
 source users/venv/bin/activate
 python -m pip install -r users/requirements.txt
-PYTHONPATH=users/src:common/generated python -m app.main
+PYTHONPATH=users/src:common/generated:common/src python -m app.main
 ```
 
 `users/requirements.txt` содержит зависимости gRPC, валидации, PostgreSQL,
@@ -35,9 +35,13 @@ Users не требуются. Генератор контрактов уста�
 
 ## Docker Compose
 
-`users/docker-compose.yml` запускает только Users. PostgreSQL расположен
-в отдельном `users/postgres/docker-compose.yml`; прежние имя проекта и том базы
+`users/docker-compose.users.yml` запускает только Users. PostgreSQL расположен
+в отдельном `users/docker-compose.postgres.yml`; прежние имя проекта и том базы
 сохранены. Порядок запуска и настройки общей сети приведены в корневом README.
 Образ содержит runtime-зависимости, код Users, миграции и готовые protobuf-контракты.
 В контейнере `USERS_GRPC_HOST=0.0.0.0`, локальный запуск по умолчанию сохраняет
 `127.0.0.1:50051`. Порт настраивается через `USERS_GRPC_PORT`.
+
+Для проверки access JWT используется общий декодер: публичный ключ, издатель и
+получатель загружаются из `common/.env` или окружения. См. `common/README.md`.
+Приватный ключ и параметры выпуска токенов остаются в настройках Users.

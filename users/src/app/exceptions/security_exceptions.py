@@ -12,7 +12,3 @@ class TotpSetupError(Exception):
 
 class TotpConfigurationError(Exception):
     pass
-
-
-class InvalidAccessTokenError(Exception):
-    pass

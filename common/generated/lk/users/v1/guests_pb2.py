@@ -26,7 +26,7 @@ from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__
 from lk.users.v1 import auth_pb2 as lk_dot_users_dot_v1_dot_auth__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18lk/users/v1/guests.proto\x12\x0blk.users.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16lk/users/v1/auth.proto\"\xcc\x01\n\x05Guest\x12\n\n\x02id\x18\x01 \x01(\t\x12\x14\n\x0c\x64isplay_name\x18\x02 \x01(\t\x12\x11\n\troom_name\x18\x03 \x01(\t\x12.\n\ncreated_at\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12.\n\nexpires_at\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12.\n\nrevoked_at\x18\x06 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"=\n\x12\x43reateGuestRequest\x12\x14\n\x0c\x64isplay_name\x18\x01 \x01(\t\x12\x11\n\troom_name\x18\x02 \x01(\t\"t\n\x13\x43reateGuestResponse\x12!\n\x05guest\x18\x01 \x01(\x0b\x32\x12.lk.users.v1.Guest\x12&\n\x06tokens\x18\x03 \x01(\x0b\x32\x16.lk.users.v1.TokenPairJ\x04\x08\x02\x10\x03R\x0cguest_secret2a\n\rGuestsService\x12P\n\x0b\x43reateGuest\x12\x1f.lk.users.v1.CreateGuestRequest\x1a .lk.users.v1.CreateGuestResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18lk/users/v1/guests.proto\x12\x0blk.users.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16lk/users/v1/auth.proto\"\xcc\x01\n\x05Guest\x12\n\n\x02id\x18\x01 \x01(\t\x12\x14\n\x0c\x64isplay_name\x18\x02 \x01(\t\x12\x11\n\troom_name\x18\x03 \x01(\t\x12.\n\ncreated_at\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12.\n\nexpires_at\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12.\n\nrevoked_at\x18\x06 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"=\n\x12\x43reateGuestRequest\x12\x14\n\x0c\x64isplay_name\x18\x01 \x01(\t\x12\x11\n\troom_name\x18\x02 \x01(\t\"\'\n\x13GetGuestByIdRequest\x12\x10\n\x08guest_id\x18\x01 \x01(\t\"`\n\x13\x43reateGuestResponse\x12!\n\x05guest\x18\x01 \x01(\x0b\x32\x12.lk.users.v1.Guest\x12&\n\x06tokens\x18\x02 \x01(\x0b\x32\x16.lk.users.v1.TokenPair\"9\n\x14GetGuestByIdResponse\x12!\n\x05guest\x18\x01 \x01(\x0b\x32\x12.lk.users.v1.Guest2\xb6\x01\n\rGuestsService\x12P\n\x0b\x43reateGuest\x12\x1f.lk.users.v1.CreateGuestRequest\x1a .lk.users.v1.CreateGuestResponse\x12S\n\x0cGetGuestById\x12 .lk.users.v1.GetGuestByIdRequest\x1a!.lk.users.v1.GetGuestByIdResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -37,8 +37,12 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_GUEST']._serialized_end=303
   _globals['_CREATEGUESTREQUEST']._serialized_start=305
   _globals['_CREATEGUESTREQUEST']._serialized_end=366
-  _globals['_CREATEGUESTRESPONSE']._serialized_start=368
-  _globals['_CREATEGUESTRESPONSE']._serialized_end=484
-  _globals['_GUESTSSERVICE']._serialized_start=486
-  _globals['_GUESTSSERVICE']._serialized_end=583
+  _globals['_GETGUESTBYIDREQUEST']._serialized_start=368
+  _globals['_GETGUESTBYIDREQUEST']._serialized_end=407
+  _globals['_CREATEGUESTRESPONSE']._serialized_start=409
+  _globals['_CREATEGUESTRESPONSE']._serialized_end=505
+  _globals['_GETGUESTBYIDRESPONSE']._serialized_start=507
+  _globals['_GETGUESTBYIDRESPONSE']._serialized_end=564
+  _globals['_GUESTSSERVICE']._serialized_start=567
+  _globals['_GUESTSSERVICE']._serialized_end=749
 # @@protoc_insertion_point(module_scope)

@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { AuthError, authSessions, gatewayPost, SESSION_COOKIE } from '@/lib/server/auth-session';
+import {
+  AuthError,
+  authSessions,
+  gatewayJson,
+  gatewayPost,
+  SESSION_COOKIE,
+} from '@/lib/server/auth-session';
+import { isConferenceDetails } from '@/lib/conference-contract';
 import { isSameOriginMutation } from '@/lib/server/request-origin';
 
 const headers = { 'Cache-Control': 'no-store' };
@@ -12,9 +19,36 @@ export async function POST(request: NextRequest) {
     );
   try {
     await authSessions.ensureUser(request.cookies.get(SESSION_COOKIE)?.value ?? '');
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      throw new AuthError(400, 'Некорректный запрос.');
+    }
+    if (
+      !body ||
+      typeof body !== 'object' ||
+      Array.isArray(body) ||
+      Object.keys(body).some((key) => !['name', 'description'].includes(key)) ||
+      typeof body.name !== 'string' ||
+      !body.name.trim() ||
+      Array.from(body.name.trim()).length > 255 ||
+      (body.description !== undefined &&
+        body.description !== null &&
+        typeof body.description !== 'string')
+    )
+      throw new AuthError(422, 'Укажите название от 1 до 255 символов и текстовое описание.');
     const response = await authSessions.request(
       request.cookies.get(SESSION_COOKIE)?.value ?? '',
-      (accessToken) => gatewayPost('conferences/create-conference', { access_token: accessToken }),
+      (accessToken) =>
+        gatewayPost(
+          'conference/create-conference',
+          {
+            name: body.name.trim(),
+            description: body.description ?? null,
+          },
+          accessToken,
+        ),
     );
     if (!response.ok)
       return NextResponse.json(
@@ -26,10 +60,10 @@ export async function POST(request: NextRequest) {
         },
         { status: response.status, headers },
       );
-    const data = await response.json();
-    if (typeof data.room_name !== 'string' || !data.room_name.trim() || data.room_name.length > 255)
-      throw new AuthError(502, 'Сервер вернул некорректное имя конференции.');
-    return NextResponse.json({ roomName: data.room_name }, { status: 201, headers });
+    const data = await gatewayJson(response);
+    if (!isConferenceDetails(data))
+      throw new AuthError(502, 'Сервер вернул некорректную конференцию.');
+    return NextResponse.json(data, { status: 201, headers });
   } catch (error) {
     return NextResponse.json(
       { detail: error instanceof AuthError ? error.message : 'Не удалось создать конференцию.' },

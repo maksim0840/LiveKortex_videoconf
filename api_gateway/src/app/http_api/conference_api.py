@@ -1,56 +1,65 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 
-from app.http_api.dependencies import get_conference_service, get_auth_service
+from app.http_api.dependencies import get_conference_service, verified_access_token
 from app.schemas.conference_schemas import (
-    ConferenceConnectionDetails, ConferenceCreateRequest, ConferenceJoinTokenRequest, ConferenceResponse,
-    ConferenceAndGuestCreateRequest, GuestConferenceResponse,
-    ConferenceGuestJoinTokenRequest, GuestConferenceJoinResponse,
+    ConferenceCreateRequest, ConferenceDescriptionUpdateRequest, ConferenceDetails,
+    ConferenceJoinDetails, ConferenceJoinTokenRequest, ConferenceNameUpdateRequest, ConferenceShortId,
 )
+from livekortex_common.security.jwt_token_decoder import AccessTokenClaims
 from app.services.conference_service import ConferenceService
-from app.services import AuthService
-from app.http_api.authentication import authenticate_token
-from app.security.jwt_tokens import JwtTokenVerifier, get_token_verifier
 
 
-router = APIRouter(prefix="/conferences", tags=["conferences"])
+router = APIRouter(prefix="/conference", tags=["conference"])
+VerifiedAccessToken = Annotated[AccessTokenClaims, Depends(verified_access_token)] # извлечь из http заголовка заголовок "Authorization" и обработать его через verified_access_token, получив в итоге AccessTokenClaims
+Service = Annotated[ConferenceService, Depends(get_conference_service)]
 
 
-@router.post("/create-conference", response_model=ConferenceResponse, status_code=status.HTTP_201_CREATED,
-             summary="Создать конференцию для существующего пользователя")
-async def create_conference(
-    data: ConferenceCreateRequest, service: Annotated[ConferenceService, Depends(get_conference_service)],
-    verifier: Annotated[JwtTokenVerifier, Depends(get_token_verifier)],
-    auth_service: Annotated[AuthService, Depends(get_auth_service)],
-) -> ConferenceResponse:
-    principal = await authenticate_token(data.access_token.get_secret_value(), verifier, auth_service)
-    return await service.create_conference(principal=principal)
+@router.post("/create-conference", response_model=ConferenceDetails, status_code=status.HTTP_201_CREATED,
+             summary="Создать конференцию")
+async def create_conference(data: ConferenceCreateRequest, claims: VerifiedAccessToken, service: Service) -> ConferenceDetails:
+    return await service.create_conference(principal=claims, name=data.name, description=data.description)
 
 
-@router.post("/new-guest/create-conference", response_model=GuestConferenceResponse, status_code=status.HTTP_201_CREATED,
-             summary="Создать конференцию и нового гостя")
-async def create_conference_and_guest(
-    data: ConferenceAndGuestCreateRequest,
-    service: Annotated[ConferenceService, Depends(get_conference_service)],
-) -> GuestConferenceResponse:
-    return await service.create_conference_and_guest(display_name=data.display_name)
+@router.get("/by-short-id/{short_id}", response_model=ConferenceDetails,
+            summary="Получить активную конференцию по короткому идентификатору")
+async def get_active_conference_by_short_id(
+    short_id: ConferenceShortId, claims: VerifiedAccessToken, service: Service,
+) -> ConferenceDetails:
+    return await service.get_active_conference_by_short_id(principal=claims, short_id=short_id)
 
 
-@router.post("/join-token", response_model=ConferenceConnectionDetails,
-             summary="Выдать токен входа для существующего пользователя или гостя")
-async def get_conference_join_token(
-    data: ConferenceJoinTokenRequest, service: Annotated[ConferenceService, Depends(get_conference_service)],
-    verifier: Annotated[JwtTokenVerifier, Depends(get_token_verifier)],
-    auth_service: Annotated[AuthService, Depends(get_auth_service)],
-) -> ConferenceConnectionDetails:
-    principal = await authenticate_token(data.access_token.get_secret_value(), verifier, auth_service)
-    return await service.get_join_token(room_name=data.room_name, principal=principal)
+@router.post("/join-token", response_model=ConferenceJoinDetails,
+             summary="Получить токен входа в активную конференцию")
+async def get_join_token_to_active_conference(
+    data: ConferenceJoinTokenRequest, claims: VerifiedAccessToken, service: Service,
+) -> ConferenceJoinDetails:
+    return await service.get_join_token_to_active_conference(principal=claims, short_id=data.short_id)
 
 
-@router.post("/new-guest/join-token", response_model=GuestConferenceJoinResponse,
-             summary="Создать нового гостя и выдать токены входа в существующую конференцию")
-async def create_guest_and_get_join_token(
-    data: ConferenceGuestJoinTokenRequest, service: Annotated[ConferenceService, Depends(get_conference_service)],
-) -> GuestConferenceJoinResponse:
-    return await service.create_guest_and_get_join_token(room_name=data.room_name, display_name=data.display_name)
+@router.get("/{conference_id}", response_model=ConferenceDetails, summary="Получить конференцию по UUID")
+async def get_conference_by_id(conference_id: UUID, claims: VerifiedAccessToken, service: Service) -> ConferenceDetails:
+    return await service.get_conference_by_id(principal=claims, conference_id=conference_id)
+
+
+@router.patch("/{conference_id}/name", response_model=ConferenceDetails, summary="Изменить имя конференции")
+async def update_conference_name(
+    conference_id: UUID, data: ConferenceNameUpdateRequest, claims: VerifiedAccessToken, service: Service,
+) -> ConferenceDetails:
+    return await service.update_conference_name(principal=claims, conference_id=conference_id, name=data.name)
+
+
+@router.patch("/{conference_id}/description", response_model=ConferenceDetails, summary="Изменить описание конференции")
+async def update_conference_description(
+    conference_id: UUID, data: ConferenceDescriptionUpdateRequest, claims: VerifiedAccessToken, service: Service,
+) -> ConferenceDetails:
+    return await service.update_conference_description(
+        principal=claims, conference_id=conference_id, description=data.description,
+    )
+
+
+@router.post("/{conference_id}/deactivate", response_model=ConferenceDetails, summary="Деактивировать конференцию")
+async def deactivate_conference(conference_id: UUID, claims: VerifiedAccessToken, service: Service) -> ConferenceDetails:
+    return await service.deactivate_conference(principal=claims, conference_id=conference_id)

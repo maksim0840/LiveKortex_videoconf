@@ -1,5 +1,5 @@
 import grpc
-from lk.users.v1.guests_pb2 import CreateGuestRequest, CreateGuestResponse
+from lk.users.v1.guests_pb2 import CreateGuestRequest, CreateGuestResponse, GetGuestByIdRequest, GetGuestByIdResponse
 from lk.users.v1.guests_pb2_grpc import GuestsServiceServicer
 
 from app.database import SessionFactory
@@ -21,3 +21,9 @@ class GuestsGrpcApi(GuestsServiceServicer):
             )
             tokens = await auth_service.create_guest_session(guest_id=guest.id)
             return CreateGuestResponse(guest=guest_response(guest), tokens=token_pair_response(tokens))
+
+    async def GetGuestById(self, request: GetGuestByIdRequest, context: grpc.aio.ServicerContext) -> GetGuestByIdResponse:
+        async with grpc_errors(context), SessionFactory() as session:
+            guest_service = GuestService(session)
+            guest = await guest_service.get_guest_by_id(guest_id=request.guest_id)
+            return GetGuestByIdResponse(guest=guest_response(guest))

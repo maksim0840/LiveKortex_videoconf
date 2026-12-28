@@ -1,145 +1,143 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST as create } from '../app/api/conferences/create/route';
-import { POST as auth } from '../app/api/auth/[...action]/route';
 import { joinConference, prepareConference } from './conference-client';
+import { authSessions, SESSION_COOKIE } from './server/auth-session';
+import {
+  conference,
+  connection,
+  details,
+  input,
+  shortId,
+  tokens,
+} from './test/conference-fixtures';
 
-const details = {
-  roomName: '1234567890',
-  participantName: 'User',
-  serverUrl: 'ws://localhost:7880',
-  participantToken: 'livekit-join-token',
-};
-const tokens = () => ({
-  access_token: 'access-1',
-  refresh_token: 'refresh-1',
-  token_type: 'Bearer',
-  session_id: 'session',
-  access_token_expires_at: new Date(Date.now() + 1800_000).toISOString(),
-  refresh_token_expires_at: new Date(Date.now() + 86400_000).toISOString(),
-  session_expires_at: new Date(Date.now() + 86400_000 * 30).toISOString(),
-});
 afterEach(() => vi.unstubAllGlobals());
+const request = (body: unknown, cookie = '') =>
+  new NextRequest('https://frontend.test/api/conferences/create', {
+    method: 'POST',
+    headers: { Cookie: cookie, 'X-LiveKortex-Request': '1' },
+    body: JSON.stringify(body),
+  });
 
 describe('conference creation and automatic joining', () => {
-  it('creates then joins using the server-generated room name', async () => {
+  it('creates with metadata and joins with the exact string short ID including leading zeroes', async () => {
     const fetcher = vi
       .fn()
-      .mockResolvedValueOnce(Response.json({ roomName: details.roomName }, { status: 201 }))
+      .mockResolvedValueOnce(Response.json(conference, { status: 201 }))
       .mockResolvedValueOnce(Response.json(details));
     vi.stubGlobal('fetch', fetcher);
     const created = vi.fn();
-    expect(await prepareConference(null, created)).toEqual(details);
-    expect(created).toHaveBeenCalledExactlyOnceWith(details.roomName);
+    expect(await prepareConference(null, created, input)).toEqual(details);
+    expect(created).toHaveBeenCalledExactlyOnceWith(shortId);
     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
       '/api/conferences/create',
       '/api/conferences/join-token',
     ]);
-    expect(fetcher.mock.calls[0][1].method).toBe('POST');
+    expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual(input);
+    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ short_id: shortId });
     expect(fetcher.mock.calls[1][1].credentials).toBe('same-origin');
-    expect(fetcher.mock.calls[1][1].method).toBe('POST');
-    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ room_name: details.roomName });
-    expect(fetcher.mock.calls[1][0]).not.toContain('livekit-join-token');
   });
 
-  it('keeps the created room for retry if obtaining the join token fails', async () => {
+  it('retries only joining the already created conference after a failure', async () => {
     const fetcher = vi
       .fn()
-      .mockResolvedValueOnce(Response.json({ roomName: details.roomName }))
+      .mockResolvedValueOnce(Response.json(conference))
       .mockResolvedValueOnce(Response.json({}, { status: 503 }))
       .mockResolvedValueOnce(Response.json(details));
     vi.stubGlobal('fetch', fetcher);
     const created = vi.fn();
-    await expect(prepareConference(null, created)).rejects.toMatchObject({ status: 503 });
-    expect(created).toHaveBeenCalledExactlyOnceWith(details.roomName);
-    expect(await prepareConference(details.roomName, created)).toEqual(details);
+    await expect(prepareConference(null, created, input)).rejects.toMatchObject({ status: 503 });
+    expect(created).toHaveBeenCalledExactlyOnceWith(shortId);
+    expect(await prepareConference(shortId, created, input)).toEqual(details);
     expect(fetcher.mock.calls.filter(([url]) => url === '/api/conferences/create')).toHaveLength(1);
   });
 
-  it('does not request a join token after failed creation', async () => {
-    const fetcher = vi.fn().mockResolvedValueOnce(Response.json({}, { status: 401 }));
+  it('does not request a token after failed creation or an obsolete response', async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({}, { status: 401 }))
+      .mockResolvedValueOnce(Response.json({ room_name: shortId, room_sid: 'old' }));
     vi.stubGlobal('fetch', fetcher);
-    await expect(prepareConference(null, vi.fn())).rejects.toMatchObject({ status: 401 });
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    await expect(prepareConference(null, vi.fn(), input)).rejects.toMatchObject({ status: 401 });
+    await expect(prepareConference(null, vi.fn(), input)).rejects.toMatchObject({ status: 502 });
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
-  it('joins existing rooms without creating them and rejects malformed connection data', async () => {
+  it('rejects unsafe URLs and tokens for another short ID', async () => {
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(Response.json(details))
       .mockResolvedValueOnce(Response.json({ ...details, serverUrl: 'javascript:alert(1)' }))
-      .mockResolvedValueOnce(Response.json({ ...details, roomName: 'another-room' }));
+      .mockResolvedValueOnce(Response.json({ ...details, roomName: '9999999999' }));
     vi.stubGlobal('fetch', fetcher);
-    expect(await joinConference(details.roomName)).toEqual(details);
-    await expect(joinConference(details.roomName)).rejects.toMatchObject({ status: 502 });
-    await expect(joinConference(details.roomName)).rejects.toMatchObject({ status: 502 });
-    expect(fetcher.mock.calls.every(([url]) => String(url) === '/api/conferences/join-token')).toBe(
-      true,
-    );
+    expect(await joinConference(shortId)).toEqual(details);
+    await expect(joinConference(shortId)).rejects.toMatchObject({ status: 502 });
+    await expect(joinConference(shortId)).rejects.toMatchObject({ status: 502 });
   });
 
-  it('does not contact the gateway for anonymous or cross-origin creation', async () => {
+  it('creates using Bearer auth and retries with the new JWT after refresh', async () => {
+    const id = authSessions.create(tokens(), 'user@example.com');
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(Response.json(tokens('access-2')))
+      .mockResolvedValueOnce(Response.json(conference, { status: 201 }));
+    vi.stubGlobal('fetch', fetcher);
+    const response = await create(request(input, `${SESSION_COOKIE}=${id}`));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual(conference);
+    expect(fetcher.mock.calls.map(([url]) => new URL(url).pathname)).toEqual([
+      '/api/v1/conference/create-conference',
+      '/api/v1/auth/refresh',
+      '/api/v1/conference/create-conference',
+    ]);
+    expect(fetcher.mock.calls[0][1].headers.Authorization).toBe('Bearer access-1');
+    expect(fetcher.mock.calls[2][1].headers.Authorization).toBe('Bearer access-2');
+    expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual(input);
+    expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual(input);
+    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({
+      refresh_token: 'refresh-access-1',
+    });
+  });
+
+  it('validates required names, description types and forbidden fields before sending', async () => {
+    const id = authSessions.create(tokens(), 'user@example.com');
     const fetcher = vi.fn();
     vi.stubGlobal('fetch', fetcher);
-    expect(
-      (
-        await create(
-          new NextRequest('https://frontend.test/api/conferences/create', {
-            method: 'POST',
-            headers: { 'X-LiveKortex-Request': '1' },
-          }),
-        )
-      ).status,
-    ).toBe(401);
-    expect(
-      (
-        await create(
-          new NextRequest('https://frontend.test/api/conferences/create', {
-            method: 'POST',
-            headers: { 'X-LiveKortex-Request': '1', Origin: 'https://other.test' },
-          }),
-        )
-      ).status,
-    ).toBe(403);
+    for (const body of [
+      {},
+      { name: ' ' },
+      { name: 'x'.repeat(256) },
+      { ...input, description: 1 },
+      { ...input, access_token: 'spoofed' },
+      { ...input, owner_id: 'spoofed' },
+      { ...input, room_name: shortId },
+    ]) {
+      expect((await create(request(body, `${SESSION_COOKIE}=${id}`))).status).toBe(422);
+    }
+    expect((await create(request(input))).status).toBe(401);
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('uses the cookie session, refreshes after 401 and never forwards a supplied room or identity', async () => {
-    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(tokens()));
+  it('trims the name and allows null, empty and omitted descriptions', async () => {
+    const id = authSessions.create(tokens(), 'user@example.com');
+    const fetcher = vi
+      .fn()
+      .mockImplementation(async () => Response.json(conference, { status: 201 }));
     vi.stubGlobal('fetch', fetcher);
-    const login = await auth(
-      new NextRequest('https://frontend.test/api/auth/login', {
-        method: 'POST',
-        headers: { 'X-LiveKortex-Request': '1' },
-        body: JSON.stringify({ email: 'user@example.com', password: 'password123' }),
-      }),
-      { params: Promise.resolve({ action: ['login'] }) },
-    );
-    const cookie = login.headers.get('set-cookie')!.split(';')[0];
-    fetcher
-      .mockResolvedValueOnce(new Response(null, { status: 401 }))
-      .mockResolvedValueOnce(
-        Response.json({ ...tokens(), access_token: 'access-2', refresh_token: 'refresh-2' }),
-      )
-      .mockResolvedValueOnce(
-        Response.json({ room_name: details.roomName, room_sid: 'room' }, { status: 201 }),
-      );
-    const response = await create(
-      new NextRequest('https://frontend.test/api/conferences/create', {
-        method: 'POST',
-        headers: { Cookie: cookie, 'X-LiveKortex-Request': '1' },
-        body: JSON.stringify({ room_name: 'spoofed-room', access_token: 'spoofed-token' }),
-      }),
-    );
-    expect(response.status).toBe(201);
-    expect(await response.json()).toEqual({ roomName: details.roomName });
-    const calls = fetcher.mock.calls.slice(1);
-    expect(calls.map(([url]) => new URL(url).pathname)).toEqual([
-      '/api/v1/conferences/create-conference',
-      '/api/v1/auth/refresh',
-      '/api/v1/conferences/create-conference',
-    ]);
-    expect(JSON.parse(calls[0][1].body)).toEqual({ access_token: 'access-1' });
-    expect(JSON.parse(calls[2][1].body)).toEqual({ access_token: 'access-2' });
+    for (const description of [null, '', undefined]) {
+      expect(
+        (
+          await create(
+            request({ name: '  Открытый диалог  ', description }, `${SESSION_COOKIE}=${id}`),
+          )
+        ).status,
+      ).toBe(201);
+      expect(JSON.parse(fetcher.mock.calls[fetcher.mock.calls.length - 1][1].body)).toEqual({
+        name: 'Открытый диалог',
+        description: description ?? null,
+      });
+    }
   });
 });

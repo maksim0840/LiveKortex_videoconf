@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isConnectionDetails, isShortId } from '@/lib/conference-contract';
+import type { ConferenceJoinDetails } from '@/lib/conference-contract';
 import {
   AuthError,
   authSessions,
+  gatewayJson,
   gatewayPost,
   SESSION_COOKIE,
   GUEST_COOKIE,
@@ -23,8 +26,11 @@ export async function getJoinToken(request: NextRequest, roomName: string | null
       },
     );
   }
-  if (!roomName || !roomName.trim() || roomName.length > 255)
-    return NextResponse.json({ detail: 'roomName is required' }, { status: 400, headers });
+  if (!isShortId(roomName))
+    return NextResponse.json(
+      { detail: 'Укажите номер конференции из 10 цифр.' },
+      { status: 422, headers },
+    );
   try {
     if (!match && sessionId) {
       try {
@@ -43,23 +49,23 @@ export async function getJoinToken(request: NextRequest, roomName: string | null
       }
     }
     const send = (accessToken: string) =>
-      gatewayPost('conferences/join-token', { access_token: accessToken, room_name: roomName });
+      gatewayPost('conference/join-token', { short_id: roomName }, accessToken);
     const response = match ? await send(match[1]) : await authSessions.request(sessionId!, send);
     if (!response.ok)
       return new NextResponse(await response.text(), {
         status: response.status,
         headers: { ...headers, 'Content-Type': 'application/json' },
       });
-    const data = await response.json();
-    return NextResponse.json(
-      {
-        serverUrl: data.server_url,
-        participantToken: data.participant_token,
-        participantName: data.participant_name,
-        roomName,
-      },
-      { headers },
-    );
+    const data = (await gatewayJson(response)) as Partial<ConferenceJoinDetails> | null;
+    const details = {
+      serverUrl: data?.server_url,
+      participantToken: data?.user_token,
+      participantName: data?.user_name,
+      roomName,
+    };
+    if (!isConnectionDetails(details))
+      throw new AuthError(502, 'Сервер вернул некорректные данные подключения.');
+    return NextResponse.json(details, { headers });
   } catch (error) {
     if (error instanceof AuthError) {
       return NextResponse.json({ detail: error.message }, { status: error.status, headers });

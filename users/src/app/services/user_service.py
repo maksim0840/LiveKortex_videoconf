@@ -1,11 +1,13 @@
+from uuid import UUID
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import User
 from app.repositories import UserRepository
 from app.security.security import hash_password
-from app.exceptions.service_exceptions import EmailAlreadyRegisteredError
-from app.schemas.user_schemas import UserRegisterRequest
+from app.exceptions.service_exceptions import EmailAlreadyRegisteredError, UserNotFoundError
+from app.schemas.user_schemas import UserRegisterRequest, UserGetByIdRequest
 
 
 class UserService:
@@ -42,3 +44,13 @@ class UserService:
         except Exception:
             await self.session.rollback()
             raise
+
+    async def get_user_by_id(self, *, user_id: UUID) -> User:
+        # Валидация параметров через pydantic
+        data = UserGetByIdRequest(user_id=user_id)
+        user_id = data.user_id
+
+        user = await self.repository.get_by_id(user_id)
+        if user is None:
+            raise UserNotFoundError("User not found")
+        return user

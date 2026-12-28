@@ -6,10 +6,6 @@ class AuthenticationError(Exception):
     pass
 
 
-class AuthenticationConfigurationError(Exception):
-    pass
-
-
 class AlreadyExistsError(Exception):
     pass
 
@@ -50,13 +46,17 @@ class InvalidUsersResponseError(Exception):
     pass
 
 
-class LiveKitUnavailableError(Exception):
+class ConferenceServiceError(Exception):
     pass
 
 
-class LiveKitTimeoutError(Exception):
+class ConferenceTimeoutError(Exception):
     pass
 
 
-class LiveKitServiceError(Exception):
+class ConferenceUnavailableError(Exception):
+    pass
+
+
+class InvalidConferenceResponseError(Exception):
     pass

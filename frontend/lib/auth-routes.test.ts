@@ -83,19 +83,19 @@ describe('auth routes', () => {
     fetcher.mockResolvedValueOnce(
       Response.json({
         server_url: 'wss://livekit',
-        participant_token: 'join',
-        participant_name: 'User',
+        user_token: 'join',
+        user_name: 'User',
       }),
     );
     const connection = await join(
-      new NextRequest('https://frontend.test/api/connection-details?roomName=room', {
+      new NextRequest('https://frontend.test/api/connection-details?roomName=0123456789', {
         headers: { Cookie: cookie },
       }),
     );
     expect(connection.status).toBe(200);
+    expect(fetcher.mock.calls[2][1].headers.Authorization).toBe('Bearer access-2');
     expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({
-      access_token: 'access-2',
-      room_name: 'room',
+      short_id: '0123456789',
     });
     fetcher.mockResolvedValueOnce(new Response(null, { status: 204 }));
     const logout = await POST(request('logout', undefined, cookie), context('logout'));

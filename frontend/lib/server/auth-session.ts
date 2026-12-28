@@ -10,13 +10,20 @@ export class AuthError extends Error {
   }
 }
 
-export async function gatewayPost(path: string, body: unknown): Promise<Response> {
+export async function gatewayPost(
+  path: string,
+  body: unknown,
+  accessToken?: string,
+): Promise<Response> {
   try {
     return await fetch(
       new URL(`/api/v1/${path}`, process.env.API_GATEWAY_URL ?? 'http://127.0.0.1:3000'),
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
         body: JSON.stringify(body),
         cache: 'no-store',
         signal: AbortSignal.timeout(15_000),
@@ -32,9 +39,11 @@ export async function gatewayJson(response: Response): Promise<unknown> {
     const messages: Record<number, string> = {
       401: 'Неверные данные входа или срок действия сессии истёк.',
       403: 'Доступ запрещён.',
+      404: 'Конференция не найдена или уже завершена.',
       409: 'Пользователь с такой почтой уже существует или операция недоступна.',
       422: 'Проверьте введённые данные.',
       429: 'Слишком много попыток. Попробуйте позже.',
+      504: 'Сервер не успел ответить. Попробуйте ещё раз.',
     };
     throw new AuthError(
       response.status,

@@ -1,50 +1,52 @@
+from datetime import datetime
+from uuid import UUID
+
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints
-
-from app.schemas.auth_schemas import TokenPair
-from app.schemas.guest_schemas import GuestResponse
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 
-class ConferenceJoinTokenRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+class ConferenceDetails(BaseModel):
+    id: UUID
+    owner_id: UUID
+    short_id: str
+    name: str
+    description: str | None = None
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
 
-    access_token: SecretStr = Field(min_length=1, max_length=4096)
-    room_name: str = Field(min_length=1, max_length=255, pattern=r"\S")
+
+class ConferenceJoinDetails(BaseModel):
+    server_url: str = Field(min_length=1)
+    user_token: str = Field(min_length=1, repr=False)
+    user_name: str
+
+
+ConferenceName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+ConferenceShortId = Annotated[str, StringConstraints(min_length=10, max_length=10, pattern=r"^[0-9]{10}$")]
 
 
 class ConferenceCreateRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    model_config = ConfigDict(extra="forbid")
 
-    access_token: SecretStr = Field(min_length=1, max_length=4096)
-
-
-class ConferenceResponse(BaseModel):
-    room_name: str
-    room_sid: str
+    name: ConferenceName
+    description: str | None = None
 
 
-class ConferenceAndGuestCreateRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+class ConferenceNameUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
-    display_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
-
-
-class ConferenceGuestJoinTokenRequest(ConferenceAndGuestCreateRequest):
-    room_name: str = Field(min_length=1, max_length=255, pattern=r"\S")
+    name: ConferenceName
 
 
-class GuestConferenceResponse(BaseModel):
-    conference: ConferenceResponse
-    guest: GuestResponse
-    tokens: TokenPair
+class ConferenceDescriptionUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    description: str
 
 
-class ConferenceConnectionDetails(BaseModel):
-    server_url: str
-    participant_name: str = ""
-    participant_token: str = Field(repr=False)
+class ConferenceJoinTokenRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
-
-class GuestConferenceJoinResponse(GuestConferenceResponse):
-    connection: ConferenceConnectionDetails
+    short_id: ConferenceShortId

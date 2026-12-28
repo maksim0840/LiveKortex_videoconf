@@ -12,3 +12,11 @@ class InvalidRefreshTokenError(Exception):
 
 class SecondFactorRequiredError(Exception):
     pass
+
+
+class UserNotFoundError(Exception):
+    pass
+
+
+class GuestNotFoundError(Exception):
+    pass

@@ -10,7 +10,6 @@ from app.grpc_api.error_handling import grpc_errors
 from app.grpc_api.serialization import token_pair_response, totp_challenge_response
 from app.services.auth_service import AuthService, TokenPair, TotpLoginChallenge
 from app.services.session_service import SessionService
-from app.grpc_api.authentication import bearer_access_token
 from app.grpc_api.serialization import timestamp
 from lk.users.v1.auth_pb2 import AuthenticateRequest, AuthenticateResponse
 
@@ -19,7 +18,7 @@ class AuthGrpcApi(AuthServiceServicer):
 
     async def Authenticate(self, request: AuthenticateRequest, context: grpc.aio.ServicerContext) -> AuthenticateResponse:
         async with grpc_errors(context), SessionFactory() as session:
-            principal = await SessionService(session).authenticate(access_token=bearer_access_token(context))
+            principal = await SessionService(session).authenticate(access_token=request.access_token)
             return AuthenticateResponse(
                 subject_id=str(principal.subject_id), subject_type=principal.subject_type,
                 session_id=str(principal.session_id), role=principal.role,

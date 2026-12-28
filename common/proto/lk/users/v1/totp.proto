@@ -9,11 +9,13 @@ import "lk/users/v1/auth.proto";
 // ===== Запросы сервису users =====
 
 message BeginTotpSetupRequest {
-  string password = 1;
+  string access_token = 1;
+  string password = 2;
 }
 
 message ConfirmTotpSetupRequest {
-  string code = 1;
+  string access_token = 1;
+  string code = 2;
 }
 
 message VerifyTotpLoginRequest {
@@ -22,8 +24,9 @@ message VerifyTotpLoginRequest {
 }
 
 message DisableTotpRequest {
-  string password = 1;
-  string code = 2;
+  string access_token = 1;
+  string password = 2;
+  string code = 3;
 }
 
 
@@ -49,11 +52,8 @@ message DisableTotpResponse {}
 // ===== Сервис (gRPC api) =====
 
 service TotpService {
-  // Настройка, подтверждение и отключение требуют JWT доступа пользователя
-  // в metadata authorization: Bearer <access_token>. Владелец определяется по JWT.
   rpc BeginTotpSetup(BeginTotpSetupRequest) returns (BeginTotpSetupResponse);
   rpc ConfirmTotpSetup(ConfirmTotpSetupRequest) returns (ConfirmTotpSetupResponse);
-  // Завершает вход по временному TOTP-токену; JWT доступа ещё не требуется.
   rpc VerifyTotpLogin(VerifyTotpLoginRequest) returns (VerifyTotpLoginResponse);
   rpc DisableTotp(DisableTotpRequest) returns (DisableTotpResponse);
 }

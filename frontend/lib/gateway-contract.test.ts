@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST as auth } from '../app/api/auth/[...action]/route';
 import { POST as create } from '../app/api/conferences/create/route';
-import { POST as guestCreate } from '../app/api/conferences/guest-create/route';
 import { POST as join } from '../app/api/conferences/join-token/route';
-import { POST as guestJoin } from '../app/api/conferences/new-guest/join-token/route';
 import { ConferenceApi } from './conference-api';
+import { conference, connection, input, shortId } from './test/conference-fixtures';
+import { authSessions, GUEST_COOKIE } from './server/auth-session';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const now = new Date().toISOString();
@@ -22,20 +22,6 @@ const tokens = {
   access_token_expires_at: later,
   refresh_token_expires_at: later,
   session_expires_at: later,
-};
-const conference = { room_name: '1234567890', room_sid: 'RM_test' };
-const guest = {
-  id,
-  display_name: 'Guest',
-  room_name: conference.room_name,
-  created_at: now,
-  expires_at: later,
-  revoked_at: null,
-};
-const connection = {
-  server_url: 'ws://localhost:7880',
-  participant_name: 'Guest',
-  participant_token: 'livekit-token',
 };
 const credentials = { email: 'user@example.com', password: 'password123' };
 function request(path: string, body?: unknown, cookie = '') {
@@ -51,6 +37,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe.skipIf(process.env.GATEWAY_CONTRACT_CHECK !== '1')('actual Gateway contracts', () => {
   it('validates outbound frontend requests and consumed responses against FastAPI routes and Pydantic models', async () => {
     const records: {
+      headers?: HeadersInit;
       path: string;
       method: string;
       body: unknown;
@@ -73,10 +60,8 @@ describe.skipIf(process.env.GATEWAY_CONTRACT_CHECK !== '1')('actual Gateway cont
       '/api/v1/auth/totp/verify': [200, tokens],
       '/api/v1/auth/refresh': [200, tokens],
       '/api/v1/auth/logout': [204, null],
-      '/api/v1/conferences/create-conference': [201, conference],
-      '/api/v1/conferences/new-guest/create-conference': [201, { conference, guest, tokens }],
-      '/api/v1/conferences/join-token': [200, connection],
-      '/api/v1/conferences/new-guest/join-token': [200, { conference, guest, tokens, connection }],
+      '/api/v1/conference/create-conference': [201, conference],
+      '/api/v1/conference/join-token': [200, connection],
     };
     vi.stubGlobal(
       'fetch',
@@ -85,7 +70,13 @@ describe.skipIf(process.env.GATEWAY_CONTRACT_CHECK !== '1')('actual Gateway cont
         expect(fixtures[path], `Unrecognized gateway route: ${path}`).toBeDefined();
         const [status, response] = fixtures[path];
         expect(options?.headers).toMatchObject({ 'Content-Type': 'application/json' });
+        if (path.startsWith('/api/v1/conference/')) {
+          expect(options?.headers).toMatchObject({
+            Authorization: `Bearer ${tokens.access_token}`,
+          });
+        }
         records.push({
+          headers: options?.headers,
           path,
           method: options?.method ?? 'GET',
           body: JSON.parse(String(options?.body)),
@@ -105,10 +96,9 @@ describe.skipIf(process.env.GATEWAY_CONTRACT_CHECK !== '1')('actual Gateway cont
     const login = await auth(request('auth/login', credentials), context('login'));
     expect(login.status).toBe(200);
     const cookie = login.headers.get('set-cookie')!.split(';')[0];
-    expect((await create(request('conferences/create', undefined, cookie))).status).toBe(201);
+    expect((await create(request('conferences/create', input, cookie))).status).toBe(201);
     expect(
-      (await join(request('conferences/join-token', { room_name: conference.room_name }, cookie)))
-        .status,
+      (await join(request('conferences/join-token', { short_id: shortId }, cookie))).status,
     ).toBe(200);
     expect(
       (await auth(request('auth/refresh', undefined, cookie), context('refresh'))).status,
@@ -133,32 +123,17 @@ describe.skipIf(process.env.GATEWAY_CONTRACT_CHECK !== '1')('actual Gateway cont
         )
       ).status,
     ).toBe(200);
-    const createdGuest = await guestCreate(
-      request('conferences/guest-create', { displayName: 'Guest' }),
-    );
-    expect(createdGuest.status).toBe(201);
-    const guestCookie = createdGuest.headers.get('set-cookie')!.split(';')[0];
+    const guestId = authSessions.createGuest(tokens, shortId);
     expect(
       (
         await join(
-          request('conferences/join-token', { room_name: conference.room_name }, guestCookie),
-        )
-      ).status,
-    ).toBe(200);
-    expect(
-      (
-        await guestJoin(
-          request('conferences/new-guest/join-token', {
-            room_name: conference.room_name,
-            display_name: 'Guest',
-          }),
+          request('conferences/join-token', { short_id: shortId }, `${GUEST_COOKIE}=${guestId}`),
         )
       ).status,
     ).toBe(200);
     const helper = new ConferenceApi('https://gateway.test', tokens, vi.fn());
-    await helper.createConference();
-    await helper.getJoinToken(conference.room_name);
-    await helper.createGuestAndGetJoinToken(conference.room_name, 'Guest');
+    await helper.createConference(input);
+    await helper.getJoinToken(shortId);
     const python =
       process.env.GATEWAY_CONTRACT_PYTHON ??
       (existsSync(`${root}/venv/bin/python`) ? `${root}/venv/bin/python` : 'python3');
@@ -170,6 +145,6 @@ describe.skipIf(process.env.GATEWAY_CONTRACT_CHECK !== '1')('actual Gateway cont
     });
     expect(checked.status, checked.error?.message ?? checked.stderr).toBe(0);
     expect(JSON.parse(checked.stdout).validated).toBe(records.length);
-    expect(records.length).toBe(14);
+    expect(records.length).toBe(11);
   });
 });

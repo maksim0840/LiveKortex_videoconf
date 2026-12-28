@@ -101,6 +101,83 @@
   filter: brightness(0.96);
 }
 
+.createForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: min(460px, calc(100vw - 3rem));
+  padding: 1.5rem 0;
+}
+
+.conferenceField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.conferenceField label {
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 85%);
+}
+
+.conferenceField label span {
+  margin-left: 0.5rem;
+  color: rgb(255 255 255 / 40%);
+  font-size: 0.75rem;
+}
+
+.nameInput {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.conferenceField input,
+.conferenceField textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 0.625rem;
+  background: #191919;
+  color: #fff;
+  font: inherit;
+  line-height: 1.5;
+}
+
+.conferenceField textarea {
+  resize: vertical;
+  min-height: 110px;
+  max-height: 240px;
+}
+
+.conferenceField input:focus-visible,
+.conferenceField textarea:focus-visible,
+.main .suggestNameButton:focus-visible {
+  outline: 2px solid #ff9a80;
+  outline-offset: 3px;
+}
+
+.conferenceField input::placeholder,
+.conferenceField textarea::placeholder {
+  color: rgb(255 255 255 / 35%);
+}
+
+.main .suggestNameButton {
+  flex-shrink: 0;
+  width: 50px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 0.625rem;
+  color: #ff9a80;
+}
+
+@media (max-height: 580px) {
+  .createForm {
+    margin-top: 5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .main .createConferenceButton {
     transition: none;

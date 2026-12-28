@@ -10,11 +10,12 @@ services:
     init: true
     env_file:
       - ${GATEWAY_ENV_FILE:-.env}
+      - ${COMMON_ENV_FILE:-../common/.env}
     environment:
       GATEWAY_HOST: 0.0.0.0
       GATEWAY_PORT: 3000
       USERS_GRPC_TARGET: users:50051
-      LIVEKIT_API_URL: ${LIVEKIT_API_URL:-http://host.docker.internal:7880}
+      CONFERENCE_GRPC_TARGET: ${CONFERENCE_DOCKER_GRPC_TARGET:-host.docker.internal:50052}
     extra_hosts:
       - host.docker.internal:host-gateway
     ports:

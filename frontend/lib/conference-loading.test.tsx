@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CreateConferenceButton } from './CreateConferenceButton';
+import { ClientApiError } from './auth-client';
+import { LoginDialog } from './LoginDialog';
 import { PageClientImpl } from '../app/rooms/[roomName]/PageClientImpl';
 
 const state = vi.hoisted(() => ({
@@ -15,7 +17,6 @@ const state = vi.hoisted(() => ({
   reload: vi.fn(),
   prepareConference: vi.fn(),
   joinConference: vi.fn(),
-  joinConferenceAsNewGuest: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: state.push }) }));
@@ -32,7 +33,6 @@ vi.mock('./ConferenceProvider', () => ({
 vi.mock('./conference-client', () => ({
   prepareConference: state.prepareConference,
   joinConference: state.joinConference,
-  joinConferenceAsNewGuest: state.joinConferenceAsNewGuest,
 }));
 vi.mock('@livekit/components-react', () => ({
   LiveKitRoom: ({ children }: { children: ReactNode }) => createElement('div', null, children),
@@ -98,7 +98,7 @@ describe('conference loading screens', () => {
     act(() => {
       view = create(<CreateConferenceButton />);
     });
-    act(() => view.root.findAllByType('button')[0].props.onClick());
+    act(() => view.root.findByType('form').props.onSubmit({ preventDefault() {} }));
     expect(view.root.findAllByProps({ role: 'status' })).toHaveLength(1);
     expect(view.root.findAllByType('button')).toHaveLength(0);
     await act(async () => request.resolve(details));
@@ -114,11 +114,11 @@ describe('conference loading screens', () => {
     act(() => {
       view = create(<CreateConferenceButton />);
     });
-    act(() => view.root.findAllByType('button')[0].props.onClick());
+    act(() => view.root.findByType('form').props.onSubmit({ preventDefault() {} }));
     await act(async () => request.reject(new Error('Connection failed')));
     expect(view.root.findAllByProps({ role: 'status' })).toHaveLength(0);
     expect(view.root.findByProps({ role: 'alert' }).children).toContain('Connection failed');
-    expect(view.root.findAllByType('button')[0].props.disabled).toBe(false);
+    expect(view.root.findByProps({ type: 'submit' }).props.disabled).toBe(false);
     expect(state.push).not.toHaveBeenCalled();
   });
 
@@ -144,49 +144,74 @@ describe('conference loading screens', () => {
     expect(view.root.findAllByProps({ 'data-conference': true })).toHaveLength(1);
   });
 
-  it('shows a spinner for guest creation and preserves the entered name after an error', async () => {
-    const request = deferred<typeof details>();
-    state.user = null;
-    state.prepareConference.mockReturnValue(request.promise);
+  it('generates a name once, changes it on demand and keeps it after a failed request', async () => {
+    state.prepareConference.mockRejectedValue(new Error('Connection failed'));
     act(() => {
       view = create(<CreateConferenceButton />);
     });
-    act(() => view.root.findAllByType('button')[0].props.onClick());
+    const first = view.root.findByProps({ name: 'name' }).props.value;
+    expect(first.trim()).not.toBe('');
+    expect(view.root.findByProps({ name: 'description' }).props.value).toBe('');
     act(() =>
-      view.root.findByProps({ name: 'displayName' }).props.onChange({ target: { value: 'Guest' } }),
+      view.root.findByProps({ 'aria-label': 'Предложить другое название' }).props.onClick(),
     );
-    act(() => {
-      void view.root.findByType('form').props.onSubmit({ preventDefault() {} });
+    const next = view.root.findByProps({ name: 'name' }).props.value;
+    expect(next).not.toBe(first);
+    act(() =>
+      view.root
+        .findByProps({ name: 'description' })
+        .props.onChange({ target: { value: 'Описание встречи' } }),
+    );
+    await act(async () => view.root.findByType('form').props.onSubmit({ preventDefault() {} }));
+    expect(state.prepareConference).toHaveBeenCalledWith(null, expect.any(Function), {
+      name: next,
+      description: 'Описание встречи',
     });
-    expect(view.root.findAllByProps({ role: 'status' })).toHaveLength(1);
-    expect(view.root.findAllByType('form')).toHaveLength(0);
-    await act(async () => request.reject(new Error('Connection failed')));
-    expect(view.root.findByProps({ name: 'displayName' }).props.value).toBe('Guest');
-    expect(view.root.findAllByProps({ role: 'status' })).toHaveLength(0);
+    expect(view.root.findByProps({ name: 'name' }).props.value).toBe(next);
+    expect(view.root.findByProps({ name: 'description' }).props.value).toBe('Описание встречи');
+    act(() => view.root.findByProps({ name: 'name' }).props.onChange({ target: { value: '   ' } }));
+    expect(view.root.findByProps({ type: 'submit' }).props.disabled).toBe(true);
+    state.prepareConference.mockClear();
+    act(() => view.root.findByType('form').props.onSubmit({ preventDefault() {} }));
+    expect(state.prepareConference).not.toHaveBeenCalled();
   });
 
-  it('keeps guest joining covered until LiveKit connects', async () => {
+  it('opens login for an anonymous creator without calling deleted guest APIs', () => {
+    state.user = null;
+    act(() => {
+      view = create(<CreateConferenceButton />);
+    });
+    act(() => view.root.findByType('form').props.onSubmit({ preventDefault() {} }));
+    expect(view.root.findByType(LoginDialog).props.open).toBe(true);
+    expect(state.prepareConference).not.toHaveBeenCalled();
+    expect(view.root.findAllByProps({ name: 'displayName' })).toHaveLength(0);
+  });
+
+  it('allows an existing guest session to join using the common token request', async () => {
     const request = deferred<typeof details>();
     state.user = null;
-    state.joinConferenceAsNewGuest.mockReturnValue(request.promise);
+    state.joinConference.mockReturnValue(request.promise);
     act(() => {
       view = create(page());
     });
-    act(() =>
-      view.root.findByProps({ name: 'displayName' }).props.onChange({ target: { value: 'Guest' } }),
-    );
-    act(() => {
-      void view.root.findByType('form').props.onSubmit({ preventDefault() {} });
-    });
-    expect(state.joinConferenceAsNewGuest).toHaveBeenCalledWith(details.roomName, 'Guest');
+    expect(state.joinConference).toHaveBeenCalledWith(details.roomName);
     expect(view.root.findAllByProps({ role: 'status' })).toHaveLength(1);
-    expect(view.root.findAllByType('form')).toHaveLength(0);
     await act(async () => request.resolve(details));
     expect(view.root.findAllByProps({ role: 'status' })).toHaveLength(1);
     state.connectionState = 'connected';
     act(() => view.update(page()));
-    expect(view.root.findAllByProps({ role: 'status' })).toHaveLength(0);
     expect(view.root.findAllByProps({ 'data-conference': true })).toHaveLength(1);
     expect(state.prepareConference).not.toHaveBeenCalled();
+  });
+
+  it('requests login after a 401 and never offers new guest creation', async () => {
+    state.user = null;
+    state.joinConference.mockRejectedValue(new ClientApiError(401, 'Войдите снова.'));
+    await act(async () => {
+      view = create(page());
+    });
+    expect(view.root.findByType(LoginDialog).props.open).toBe(true);
+    expect(view.root.findAllByProps({ name: 'displayName' })).toHaveLength(0);
+    expect(view.root.findAllByProps({ role: 'status' })).toHaveLength(0);
   });
 });

@@ -11,7 +11,7 @@ describe('server API authorization', () => {
     const fetcher = vi.fn();
     vi.stubGlobal('fetch', fetcher);
     const response = await connection(
-      new NextRequest('http://localhost/api/connection-details?roomName=room'),
+      new NextRequest('http://localhost/api/connection-details?roomName=0123456789'),
     );
     expect(response.status).toBe(401);
     expect(fetcher).not.toHaveBeenCalled();
@@ -22,15 +22,15 @@ describe('server API authorization', () => {
       new Response(
         JSON.stringify({
           server_url: 'wss://livekit',
-          participant_token: 'signed',
-          participant_name: 'Verified user',
+          user_token: 'signed',
+          user_name: 'Verified user',
         }),
       ),
     );
     vi.stubGlobal('fetch', fetcher);
     const response = await connection(
       new NextRequest(
-        'http://localhost/api/connection-details?roomName=room&participantIdentity=spoofed',
+        'http://localhost/api/connection-details?roomName=0123456789&participantIdentity=spoofed',
         {
           headers: { Authorization: 'Bearer access-jwt' },
         },
@@ -38,8 +38,9 @@ describe('server API authorization', () => {
     );
     expect(response.status).toBe(200);
     const [url, options] = fetcher.mock.calls[0];
-    expect(new URL(url).pathname).toBe('/api/v1/conferences/join-token');
-    expect(JSON.parse(options.body)).toEqual({ access_token: 'access-jwt', room_name: 'room' });
+    expect(new URL(url).pathname).toBe('/api/v1/conference/join-token');
+    expect(options.headers.Authorization).toBe('Bearer access-jwt');
+    expect(JSON.parse(options.body)).toEqual({ short_id: '0123456789' });
     expect((await response.json()).participantName).toBe('Verified user');
   });
 
@@ -53,7 +54,7 @@ describe('server API authorization', () => {
         ),
     );
     const response = await connection(
-      new NextRequest('http://localhost/api/connection-details?roomName=room', {
+      new NextRequest('http://localhost/api/connection-details?roomName=0123456789', {
         headers: { Authorization: 'Bearer revoked-jwt' },
       }),
     );

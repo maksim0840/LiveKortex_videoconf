@@ -4,7 +4,7 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 from app.config.db_config import DbSettings
-from app.models import Base  # Package import registers all models.
+from app.models import Base
 
 config = context.config
 

@@ -25,6 +25,10 @@ message TotpLoginChallenge {
 
 // ===== Запросы сервису users =====
 
+message AuthenticateRequest {
+  string access_token = 1;
+}
+
 message UserLoginRequest {
   string email = 1;
   string password = 2;
@@ -53,8 +57,6 @@ message RefreshTokensResponse {
 }
 
 message LogoutResponse {}
-
-message AuthenticateRequest {}
 
 message AuthenticateResponse {
   string subject_id = 1;

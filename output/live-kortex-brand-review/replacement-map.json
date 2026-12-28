@@ -1,0 +1,75 @@
+{
+  "status": "review_only",
+  "source": "output/imagegen/live-kortex-linked-styles/02-rounded.png",
+  "palette": {
+    "background": "#070707",
+    "white": "#f0f0f0",
+    "coral": "#ff6352"
+  },
+  "assets": [
+    {
+      "current": "frontend/public/favicon.ico",
+      "candidate": "public/favicon.ico",
+      "purpose": "Вкладка браузера",
+      "dimensions": "ICO: 16, 32, 48 px",
+      "original_sha256": "e8a0079ff590949f666e3ab97b6ac0f7f6f5a15210979cb6d97e02bf47b87619"
+    },
+    {
+      "current": "frontend/public/icons/icon-192.png",
+      "candidate": "public/icons/icon-192.png",
+      "purpose": "Установка приложения",
+      "dimensions": "192 × 192",
+      "original_sha256": "b85216aba5aeaa61525274428fd1184810027139cc2f639ec2b9ea4028bb0089"
+    },
+    {
+      "current": "frontend/public/icons/icon-512.png",
+      "candidate": "public/icons/icon-512.png",
+      "purpose": "Большая иконка приложения",
+      "dimensions": "512 × 512",
+      "original_sha256": "bb3dd5856d6aecb49afa3b41326664bd0117ce444858bf6fab73636ba2c9bb6c"
+    },
+    {
+      "current": "frontend/public/icons/icon-maskable-512.png",
+      "candidate": "public/icons/icon-maskable-512.png",
+      "purpose": "Маскируемая иконка",
+      "dimensions": "512 × 512",
+      "original_sha256": "f9a9939081bc9c8e9c98b05bc3d0ed0b03c5e5f8da0a19cda7d5871587854177"
+    },
+    {
+      "current": "frontend/public/images/livekit-apple-touch.png",
+      "candidate": "public/images/live-kortex-apple-touch.png",
+      "purpose": "Домашний экран iOS",
+      "dimensions": "180 × 180",
+      "original_sha256": "bb3dd5856d6aecb49afa3b41326664bd0117ce444858bf6fab73636ba2c9bb6c"
+    },
+    {
+      "current": "frontend/public/images/livekit-safari-pinned-tab.svg",
+      "candidate": "public/images/live-kortex-safari-pinned-tab.svg",
+      "purpose": "Монохромный знак Safari",
+      "dimensions": "SVG 512 × 512",
+      "original_sha256": "ec478c6d8e4819dc77f10111e545ff66c976b321a8bad44a303535b7d2a221e5"
+    },
+    {
+      "current": "frontend/public/images/livekit-meet-home.svg",
+      "candidate": "public/images/live-kortex-home.svg",
+      "purpose": "Логотип входа и регистрации",
+      "dimensions": "SVG 784 × 144",
+      "original_sha256": "716441af773f74fa2bdae13627004308358ec2f912544d33e81fc6b20bb65862"
+    },
+    {
+      "current": "frontend/public/images/livekit-meet-open-graph.png",
+      "candidate": "public/images/live-kortex-open-graph.png",
+      "purpose": "Превью ссылки",
+      "dimensions": "2000 × 1000",
+      "original_sha256": "7b58873bd49ead140dffe0ad4a0aece0926f26f107ddd256daa1d0d245c05d5d"
+    }
+  ],
+  "integration_notes": [
+    "Файлы frontend не изменены.",
+    "При внедрении заменить метаданные LiveKit Meet и внешнюю ссылку Open Graph в app/layout.tsx.",
+    "Для логотипа обновить размеры, alt и aria-label в lib/AuthForm.tsx.",
+    "Для приложения обновить name и short_name в app/manifest.ts.",
+    "Apple Touch соответствует объявленному размеру 180 × 180.",
+    "Фото виртуальных фонов, нейтральные шаблоны и скриншоты интерфейса в этот комплект не входят."
+  ]
+}

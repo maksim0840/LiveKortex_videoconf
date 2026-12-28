@@ -32,7 +32,7 @@ pnpm dev --port 3001
 
 Откройте http://localhost:3001. Порт 3001 выбран, чтобы не пересекаться с Python API на порту 3000. Для звонков LiveKit-сервер должен работать в отдельном терминале.
 
-Выдачу токенов выполняет Python API Gateway после проверки JWT и активной сессии в Users. Next.js `/api/connection-details` передаёт Bearer JWT в gateway; его адрес задаёт `API_GATEWAY_URL`. Старый экран звонка ещё не передаёт JWT, поэтому для звонков требуется подключение авторизации к интерфейсу. Старый `/getToken` закрыт (410), демонстрационные маршруты записи закрыты (501) до проверки прав организатора.
+Токены подключения выдаёт микросервис Conferences через API Gateway после локальной проверки JWT общим декодером. Next.js `/api/connection-details` передаёт Bearer JWT в gateway; его адрес задаёт `API_GATEWAY_URL`. Старый экран звонка ещё не передаёт JWT, поэтому для звонков требуется подключение авторизации к интерфейсу. Старый `/getToken` закрыт (410), демонстрационные маршруты записи закрыты (501) до проверки прав организатора.
 
 
 5) микросервис Users (gRPC, вместо HTTP)
@@ -41,11 +41,11 @@ pnpm dev --port 3001
 ```bash
 source users/venv/bin/activate
 python -m pip install -r users/requirements.txt
-PYTHONPATH=users/src:common/generated python -m app.main
+PYTHONPATH=users/src:common/generated:common/src python -m app.main
 ```
 
 Локальный адрес: `127.0.0.1:50051`. Обработчики находятся в `users/src/app/grpc_api`.
-Gateway подключён через gRPC; Users выдаёт JWT и refresh-токены, обновляет и отзывает сессии. Защищённые операции проверяют активность сессии через `AuthService.Authenticate`. Отдельный HTTP-маршрут создания гостя удалён. Создание конференции гостем доступно через `/api/v1/conferences/create-conference-and-guest` и возвращает комнату, гостя и токены. Гостевой вход через `/api/v1/conferences/guest-access` принимает имя гостя и существующей комнаты и возвращает данные гостя, токены приложения и LiveKit. Проверка приглашений пока отсутствует. Подробности запуска и контрактов — в `api_gateway/README.md` и `users/README.md`.
+Gateway подключён к Users и Conferences через gRPC. Users выдаёт JWT и refresh-токены, обновляет и отзывает сессии. Conferences хранит конференции, управляет комнатами LiveKit и выдаёт токены подключения. Создание конференций гостями удалено; все операции конференций требуют Bearer JWT, проверяемый локально через общий декодер; отзыв сессии учитывается после истечения JWT. Новый HTTP-контракт описан в `api_gateway/README.md`. Фронтенд требует отдельного обновления под этот контракт.
 
 ## Запуск через отдельные Docker Compose
 
@@ -53,24 +53,26 @@ Gateway подключён через gRPC; Users выдаёт JWT и refresh-т
 
 | Сервис | Dockerfile | Compose |
 | --- | --- | --- |
-| Users | `users/Dockerfile` | `users/docker-compose.yml` |
+| Users | `users/Dockerfile` | `users/docker-compose.users.yml` |
 | API Gateway | `api_gateway/Dockerfile` | `api_gateway/docker-compose.yml` |
 | Frontend | `frontend/Dockerfile` | `frontend/docker-compose.yml` |
-| PostgreSQL | Готовый образ PostgreSQL | `users/postgres/docker-compose.yml` |
+| PostgreSQL | Готовый образ PostgreSQL | `users/docker-compose.postgres.yml` |
 | LiveKit | Готовый образ LiveKit | `livekit_server/docker-compose.yml` |
 | Nginx | Готовый образ Nginx | `docker-compose.yml` в корне |
 
 Команды ниже выполняются из корня проекта. Нужны Docker Engine и Docker Compose
 с поддержкой `env_file.required` (Compose 2.24 или новее).
 
-Создайте `users/.env`, `api_gateway/.env` и при необходимости
+Создайте `common/.env`, `users/.env`, `api_gateway/.env` и при необходимости
 `frontend/.env.local` по соответствующим примерам, если этих файлов ещё нет.
 В Users заполните настройки базы, `JWT_PRIVATE_KEY` (RSA PEM) и
 `TOTP_ENCRYPTION_KEY` (Fernet). Публичный ключ от того же RSA-ключа должен
-находиться в `JWT_PUBLIC_KEY` файла `api_gateway/.env`. В gateway заполните
-`LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` и `LIVEKIT_URL` для своего LiveKit.
+находиться в `JWT_PUBLIC_KEY` файла `common/.env`. В Gateway заполните
+`CONFERENCE_GRPC_TARGET`; настройки `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`
+и `LIVEKIT_URL` теперь относятся к микросервису Conferences.
 Секреты и файлы окружения в образы не копируются; публичный ключ передаётся
-в gateway через окружение.
+в Users и Gateway через окружение из `common/.env`. Gateway использует общий
+декодер и публичный ключ для локальной проверки JWT без запроса состояния сессии.
 
 Один раз создайте общую сеть:
 
@@ -82,8 +84,8 @@ docker network create livekortex
 запустите базу и три приложения:
 
 ```bash
-docker compose --env-file users/.env -f users/postgres/docker-compose.yml up -d --wait
-docker compose --env-file users/.env -f users/docker-compose.yml up -d --build --wait
+docker compose --env-file users/.env -f users/docker-compose.postgres.yml up -d --wait
+docker compose --env-file users/.env -f users/docker-compose.users.yml up -d --build --wait
 docker compose --env-file api_gateway/.env -f api_gateway/docker-compose.yml up -d --build --wait
 docker compose -f frontend/docker-compose.yml up -d --build --wait
 ```
@@ -102,12 +104,12 @@ Users автоматически выполняет Alembic-миграции п�
 переопределяют локальные адреса из `.env`. Для внешней базы задайте
 `POSTGRES_DOCKER_HOST` и `POSTGRES_DOCKER_PORT` в `users/.env`.
 
-LiveKit запускается своим существующим Compose. Gateway обращается к нему по
-`LIVEKIT_API_URL`, по умолчанию `http://host.docker.internal:7880`. Это адрес
-управляющего API из контейнера. `LIVEKIT_URL` — отдельный публичный адрес для
-браузера, например `ws://localhost:7880` при работе на этой машине либо
-`wss://livekit.example.com` для удалённого браузера. Эти адреса не взаимозаменяемы.
-Для другой схемы размещения задайте `LIVEKIT_API_URL` в `api_gateway/.env`.
+LiveKit запускается своим существующим Compose. Gateway обращается к Conferences
+через gRPC: локально `127.0.0.1:50052`, из контейнера по умолчанию
+`host.docker.internal:50052` (переопределяется `CONFERENCE_DOCKER_GRPC_TARGET`).
+Conferences должен слушать доступный контейнеру интерфейс. Настройки и запуск
+этого микросервиса описаны в `conferences/README.md`. Создание комнат и выпуск
+LiveKit-токенов выполняются в Conferences; SDK LiveKit в Gateway не требуется.
 
 Другую общую сеть можно выбрать переменной `LIVEKORTEX_NETWORK`, предварительно
 создав её. Хостовые порты настраиваются через `USERS_GRPC_PORT`, `GATEWAY_PORT`,
@@ -122,8 +124,8 @@ runtime-параметров; переменные `NEXT_PUBLIC_SHOW_SETTINGS_ME
 docker compose --env-file api_gateway/.env -f api_gateway/docker-compose.yml down
 ```
 
-Прежний Compose PostgreSQL перенесён из `users/docker-compose.yml` в
-`users/postgres/docker-compose.yml`. Имя проекта `lk-users` и том
+Compose Users и PostgreSQL находятся в одной папке: `users/docker-compose.users.yml`
+и `users/docker-compose.postgres.yml`. Имя проекта базы `lk-users` и том
 `lk-users_postgres_data` сохранены. Для базы используйте новый путь; не выполняйте
 `down -v`, если хотите сохранить данные. В Kubernetes миграции следует запускать
 отдельной задачей перед масштабированием Users; здесь Compose запускает один
@@ -164,18 +166,12 @@ cp .env.example .env
 Compose; если меняете порты приложений, синхронизируйте их с корневым `.env`.
 Не перезаписывайте уже настроенные файлы окружения приложений.
 
-В `api_gateway/.env` задайте публичный и внутренний адреса раздельно:
-
-```dotenv
-LIVEKIT_URL=wss://livekit.example.com
-LIVEKIT_API_URL=http://host.docker.internal:7880
-```
-
-`LIVEKIT_URL` Gateway возвращает браузеру для подключения. `LIVEKIT_API_URL`
-используется сервером для создания и управления комнатами. Значения API key/secret
-должны совпадать с LiveKit. В `frontend/.env.local` при наличии `LIVEKIT_URL` также
-укажите `wss://livekit.example.com`; `API_GATEWAY_URL` в Docker остаётся внутренним
-HTTP-адресом. Настройки не переводят внутренние запросы на публичный HTTPS-домен.
+В `conferences/.env` задайте `LIVEKIT_URL=wss://livekit.example.com` и ключи,
+совпадающие с LiveKit. Gateway получает готовые данные подключения от Conferences
+и больше не содержит собственных настроек подписи токенов LiveKit.
+В `frontend/.env.local` при наличии `LIVEKIT_URL` укажите тот же публичный адрес;
+`API_GATEWAY_URL` в Docker остаётся внутренним HTTP-адресом. Настройки не переводят
+внутренние запросы на публичный HTTPS-домен.
 После изменения окружения пересоздайте затронутые контейнеры их Compose-командами.
 
 ### Первый сертификат и запуск

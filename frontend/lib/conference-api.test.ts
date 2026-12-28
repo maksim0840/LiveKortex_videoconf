@@ -1,61 +1,52 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ConferenceApi, type ApiTokenPair } from './conference-api';
-
-const tokens = (seconds: number, access = 'old-access'): ApiTokenPair => ({
-  access_token: access,
-  refresh_token: `${access}-refresh`,
-  access_token_expires_at: new Date(Date.now() + seconds * 1000).toISOString(),
-  refresh_token_expires_at: new Date(Date.now() + 86400_000).toISOString(),
-  session_expires_at: new Date(Date.now() + 86400_000).toISOString(),
-  session_id: 'session',
-  token_type: 'Bearer',
-});
+import { ConferenceApi } from './conference-api';
+import { conference, input, shortId, tokens } from './test/conference-fixtures';
 
 describe('ConferenceApi', () => {
-  it('creates a new guest without refreshing or sending an existing JWT', async () => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValue(new Response(JSON.stringify({ guest: { display_name: 'Guest' } })));
-    const changed = vi.fn();
-    const client = new ConferenceApi('', tokens(-10), changed, fetcher as typeof fetch);
-    await client.createGuestAndGetJoinToken('meeting', 'Guest');
-    expect(fetcher).toHaveBeenCalledTimes(1);
+  it('uses the singular path, Bearer header and metadata instead of a token in JSON', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(conference));
+    const client = new ConferenceApi('https://gateway.test', tokens(), vi.fn(), fetcher);
+    await client.createConference(input);
     const [url, options] = fetcher.mock.calls[0];
-    expect(url).toBe('/api/v1/conferences/new-guest/join-token');
-    expect(JSON.parse(options.body)).toEqual({ room_name: 'meeting', display_name: 'Guest' });
-    expect(changed).not.toHaveBeenCalled();
+    expect(url).toBe('https://gateway.test/api/v1/conference/create-conference');
+    expect(options.headers.Authorization).toBe('Bearer access-1');
+    expect(JSON.parse(options.body)).toEqual(input);
   });
 
   it('refreshes near expiry once for concurrent conference requests', async () => {
-    const updated = tokens(1800, 'new-access');
-    const fetcher = vi.fn(
-      async (url: string) =>
-        new Response(
-          JSON.stringify(
-            url.endsWith('/refresh') ? updated : { room_name: 'meeting', room_sid: 'room' },
-          ),
-        ),
+    const updated = tokens('new-access');
+    const fetcher = vi.fn(async (url: string) =>
+      Response.json(url.endsWith('/refresh') ? updated : conference),
     );
     const changed = vi.fn();
-    const client = new ConferenceApi('', tokens(10), changed, fetcher as typeof fetch);
-    await Promise.all([client.createConference(), client.getJoinToken('meeting')]);
+    const client = new ConferenceApi(
+      '',
+      tokens('old-access', 10),
+      changed,
+      fetcher as typeof fetch,
+    );
+    await Promise.all([client.createConference(input), client.getJoinToken(shortId)]);
     expect(fetcher.mock.calls.filter(([url]) => url.endsWith('/refresh'))).toHaveLength(1);
     expect(changed).toHaveBeenCalledExactlyOnceWith(updated);
-    const calls = vi.mocked(fetcher as typeof fetch).mock.calls;
-    for (const [url, options] of calls) {
+    for (const [url, options] of vi.mocked(fetcher as typeof fetch).mock.calls) {
       if (!String(url).endsWith('/refresh')) {
-        expect(JSON.parse(String(options?.body)).access_token).toBe('new-access');
-        if (String(url).endsWith('/create-conference')) {
-          expect(JSON.parse(String(options?.body))).not.toHaveProperty('room_name');
-        }
+        expect(options?.headers).toMatchObject({ Authorization: 'Bearer new-access' });
+        expect(JSON.parse(String(options?.body))).toEqual(
+          String(url).endsWith('/join-token') ? { short_id: shortId } : input,
+        );
       }
     }
   });
 
   it('does not request conference access after rejected refresh', async () => {
     const fetcher = vi.fn(async () => new Response('{}', { status: 401 }));
-    const client = new ConferenceApi('', tokens(-10), vi.fn(), fetcher as typeof fetch);
-    await expect(client.getJoinToken('meeting')).rejects.toThrow('Войдите снова');
+    const client = new ConferenceApi(
+      '',
+      tokens('old-access', -10),
+      vi.fn(),
+      fetcher as typeof fetch,
+    );
+    await expect(client.getJoinToken(shortId)).rejects.toThrow('Войдите снова');
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
@@ -63,10 +54,12 @@ describe('ConferenceApi', () => {
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(new Response('{}', { status: 401 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify(tokens(1800, 'new-access'))))
+      .mockResolvedValueOnce(Response.json(tokens('new-access')))
       .mockResolvedValueOnce(new Response('{}', { status: 401 }));
-    const client = new ConferenceApi('', tokens(1800), vi.fn(), fetcher as typeof fetch);
-    await expect(client.getJoinToken('meeting')).rejects.toThrow('401');
+    const client = new ConferenceApi('', tokens(), vi.fn(), fetcher);
+    await expect(client.getJoinToken(shortId)).rejects.toThrow('401');
     expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(fetcher.mock.calls[2][1].headers.Authorization).toBe('Bearer new-access');
+    expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({ short_id: shortId });
   });
 });

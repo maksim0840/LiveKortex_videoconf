@@ -16,5 +16,15 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ detail: 'Некорректный запрос.' }, { status: 400, headers });
   }
-  return getJoinToken(request, typeof body?.room_name === 'string' ? body.room_name : null);
+  if (
+    !body ||
+    typeof body !== 'object' ||
+    Array.isArray(body) ||
+    Object.keys(body).some((key) => key !== 'short_id')
+  )
+    return NextResponse.json(
+      { detail: 'Ожидается short_id конференции.' },
+      { status: 422, headers },
+    );
+  return getJoinToken(request, typeof body.short_id === 'string' ? body.short_id : null);
 }

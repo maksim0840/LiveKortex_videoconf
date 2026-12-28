@@ -1,3 +1,9 @@
+import type {
+  ConferenceCreateInput,
+  ConferenceDetails,
+  ConferenceJoinDetails,
+} from './conference-contract';
+
 export type ApiTokenPair = {
   access_token: string;
   refresh_token: string;
@@ -6,20 +12,6 @@ export type ApiTokenPair = {
   session_expires_at: string;
   session_id: string;
   token_type: 'Bearer';
-};
-
-export type GuestConferenceJoinResponse = {
-  conference: { room_name: string; room_sid: string };
-  guest: {
-    id: string;
-    display_name: string;
-    room_name: string;
-    created_at: string;
-    expires_at: string;
-    revoked_at: string | null;
-  };
-  tokens: ApiTokenPair;
-  connection: { server_url: string; participant_token: string; participant_name: string };
 };
 
 export class ConferenceApi {
@@ -63,16 +55,19 @@ export class ConferenceApi {
     }
   }
 
-  private async request(path: string, roomName?: string): Promise<Response> {
+  private async request(path: string, body: unknown): Promise<Response> {
     const expires = Date.parse(this.tokens.access_token_expires_at);
     if (!Number.isFinite(expires)) throw new Error('Некорректный срок действия сессии.');
     if (expires - Date.now() <= 60_000) await this.refresh();
     const send = () =>
       this.fetcher(`${this.baseUrl}${path}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.tokens.access_token}`,
+        },
         cache: 'no-store',
-        body: JSON.stringify({ access_token: this.tokens.access_token, room_name: roomName }),
+        body: JSON.stringify(body),
       });
     const sentToken = this.tokens.access_token;
     let response = await send();
@@ -84,27 +79,11 @@ export class ConferenceApi {
     return response;
   }
 
-  async createConference(): Promise<{ room_name: string; room_sid: string }> {
-    return (await this.request('/api/v1/conferences/create-conference')).json();
+  async createConference(input: ConferenceCreateInput): Promise<ConferenceDetails> {
+    return (await this.request('/api/v1/conference/create-conference', input)).json();
   }
 
-  async getJoinToken(
-    roomName: string,
-  ): Promise<{ server_url: string; participant_token: string; participant_name: string }> {
-    return (await this.request('/api/v1/conferences/join-token', roomName)).json();
-  }
-
-  async createGuestAndGetJoinToken(
-    roomName: string,
-    displayName: string,
-  ): Promise<GuestConferenceJoinResponse> {
-    const response = await this.fetcher(`${this.baseUrl}/api/v1/conferences/new-guest/join-token`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      cache: 'no-store',
-      body: JSON.stringify({ display_name: displayName, room_name: roomName }),
-    });
-    if (!response.ok) throw new Error(`Запрос конференции завершился с кодом ${response.status}.`);
-    return response.json();
+  async getJoinToken(shortId: string): Promise<ConferenceJoinDetails> {
+    return (await this.request('/api/v1/conference/join-token', { short_id: shortId })).json();
   }
 }

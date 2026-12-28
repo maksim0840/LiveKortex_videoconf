@@ -1,7 +1,8 @@
+from uuid import UUID
+
 from app.grpc_clients import GuestsGrpcClient
-from app.schemas.guest_schemas import GuestAccess
-from app.services.error_handling import users_errors
-from app.services.serialization import parse_response
+from app.schemas.guest_schemas import GuestAccess, GuestResponse
+from app.services.serialization import parse_users_response
 
 
 class GuestService:
@@ -9,6 +10,9 @@ class GuestService:
         self.client = client
 
     async def create_guest(self, *, display_name: str, room_name: str) -> GuestAccess:
-        async with users_errors():
-            response = await self.client.create_guest(display_name=display_name, room_name=room_name)
-            return parse_response(response, GuestAccess)
+        response = await self.client.create_guest(display_name=display_name, room_name=room_name)
+        return parse_users_response(response, GuestAccess)
+
+    async def get_guest_by_id(self, *, guest_id: UUID) -> GuestResponse:
+        response = await self.client.get_guest_by_id(guest_id=str(guest_id))
+        return parse_users_response(response.guest, GuestResponse)

@@ -64,9 +64,7 @@ class TotpServiceServicer:
     """
 
     def BeginTotpSetup(self, request, context):
-        """Настройка, подтверждение и отключение требуют JWT доступа пользователя
-        в metadata authorization: Bearer <access_token>. Владелец определяется по JWT.
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -78,8 +76,7 @@ class TotpServiceServicer:
         raise NotImplementedError('Method not implemented!')
 
     def VerifyTotpLogin(self, request, context):
-        """Завершает вход по временному TOTP-токену; JWT доступа ещё не требуется.
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')

@@ -1,0 +1,36 @@
+{
+  "reference": "frontend/public/icons/icon-maskable-512.png",
+  "shared": "Use case: logo-brand. Design one standalone ABSTRACT geometric app icon for Live Kortex, a separate app built on LiveKit. The input LiveKit icon is a reference for visual language ONLY: near-black background, off-white and coral, bold modular geometrical mass, square-grid rhythm, high contrast and spare negative space. Invent a completely new abstract symbol. No letters, no hidden LK/K/C monograms, no words. Do not copy the LiveKit L and pixel K arrangement. Do not create two interlocking brackets, chain links or paired hooked shapes: these belong to an earlier concept and the user specifically wants DIFFERENT shapes and compositions. This is free exploration of abstract geometry within the same brand-adjacent visual language. One single compact emblem, large solid simple shapes, immediately legible at 16/32-pixel favicon size. Entire emblem centered with generous maskable padding, occupying about 54-58% of canvas, contained in the centered safe circle of diameter 80% of canvas. Full square background #070707, solids #F0F0F0 and #FF6352. Precisely flat, uniform fills and clean crisp edges. No texture, shading, gradients, shadows, light effects, depth, bevel, 3D, perspective, mockups, frames, captions, labels or extra decorative elements. Exactly ONE icon on a square canvas.",
+  "variants": [
+    {
+      "id": "01-offset-bands",
+      "title": "01 · Смещённые пластины",
+      "direction": "An abstract compact stack of THREE thick, detached geometric plates, arranged as a staggered diagonal rhythm. Each plate is a broad horizontal band with a single large square step cut from one end; the top plate is off-white and offset left, middle plate coral and centered, bottom plate off-white and offset right. Thick black gaps separate the plates. Overall silhouette is a broad slanted parallelogram-like cluster with pixel-stepped edges, not a letter, not a staircase of individual squares, not a ring. Bold asymmetry, only three main masses, strong balance.",
+      "description": "Три смещённые пластины образуют компактный диагональный ритм."
+    },
+    {
+      "id": "02-split-diamond",
+      "title": "02 · Расколотый кристалл",
+      "direction": "An abstract solid DIAMOND silhouette assembled from FOUR broad geometric polygon facets separated by a single bold zigzag black seam. The upper and left facets off-white, the lower and right facets coral. The outer contour is a stepped rhombus made from a few large square-grid steps rather than smooth diagonal edges. The center is solid colored geometry crossed by the black seam, NOT a hole, NOT a ring, NOT a network of nodes. Four angular pieces fit together visually into one compact crystal. Very minimal broad shapes and robust negative-space seams.",
+      "description": "Плотный ступенчатый ромб, разделённый ломаным швом."
+    },
+    {
+      "id": "03-triangle-mosaic",
+      "title": "03 · Треугольная мозаика",
+      "direction": "Create an abstract broad TRIANGULAR mosaic pointing upper-right. Exactly three substantial polygon tiles: one large off-white right triangle at upper-left, one coral trapezoid forming the right-pointing tip and one off-white low quadrilateral forming the base. Broad consistent black gaps divide the pieces. Outer shape is a compact asymmetric angular wedge, with a square step interrupting the lower-left silhouette. A geometric tessellation, no central hole, no loop, no arrows drawn on it, no symbolic letters. True crisp 45-degree diagonal edges and thick rectilinear masses.",
+      "description": "Три крупные фигуры складываются в асимметричный клин."
+    },
+    {
+      "id": "04-pixel-orbit",
+      "title": "04 · Пиксельная орбита",
+      "direction": "A compact abstract broken CIRCULAR orbit built from THREE broad detached arc-like polygonal segments. The orbit contour is pixel-stepped with a few large right-angle steps, like an 8-bit rounded octagon, not smooth curves. One top-left off-white segment, one bottom-left off-white segment, and one larger coral right segment, separated by three large black radial gaps. Large black circular/octagonal center. Balance the three segments so it reads an abstract segmented orbit, NOT a C glyph, NOT two linked brackets, NOT a chain. Broad bands, no fine lines or tiny steps.",
+      "description": "Три сегмента образуют разомкнутую орбиту с пиксельным контуром."
+    },
+    {
+      "id": "05-circle-step",
+      "title": "05 · Полукруг и ступень",
+      "direction": "An abstract compact composition contrasting TWO DIFFERENT solid geometric masses: a large off-white three-step solid polygon at upper-left, and a large coral solid HALF-DISC at lower-right, its broad smooth curved side facing outward to the right and down. A generous diagonal black gap separates the masses. The outer silhouette mixes a boldly stepped top-left contour with a smooth round bottom-right contour. The two forms sit close enough to read as one balanced emblem, but they do NOT interlock, do NOT form a loop, and are not two brackets. No holes inside either mass. The semicircle must be a broad solid filled half-disc, NOT a ring or crescent. Exact flat solid colors, no shading. This must be pure abstract square-versus-circle geometry with no possible letter or number construction; especially avoid zigzags, Z, S, C, K, arrows and ribbons.",
+      "description": "Коралловый полукруг и белая ступенчатая фигура в одной компактной композиции."
+    }
+  ]
+}

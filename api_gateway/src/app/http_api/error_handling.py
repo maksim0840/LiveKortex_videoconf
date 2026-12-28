@@ -4,19 +4,18 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.exceptions.service_exceptions import (
-    AuthenticationConfigurationError,
+    ConferenceServiceError, ConferenceTimeoutError, ConferenceUnavailableError, InvalidConferenceResponseError,
     AlreadyExistsError, EmailAlreadyRegisteredError, AuthenticationError, InvalidRequestError, InvalidUsersResponseError,
     NotFoundError, OperationNotAvailableError, PermissionDeniedError, TooManyRequestsError,
     UsersServiceError, UsersTimeoutError, UsersUnavailableError,
-    LiveKitServiceError, LiveKitTimeoutError, LiveKitUnavailableError,
 )
 
 
 ERROR_RESPONSES = {
-    AuthenticationConfigurationError: (503, "JWT verification is not configured"),
-    LiveKitUnavailableError: (503, "LiveKit service unavailable"),
-    LiveKitTimeoutError: (504, "LiveKit service request timed out"),
-    LiveKitServiceError: (502, "LiveKit service error"),
+    ConferenceUnavailableError: (503, "Conference service unavailable"),
+    ConferenceTimeoutError: (504, "Conference service request timed out"),
+    ConferenceServiceError: (502, "Conference service error"),
+    InvalidConferenceResponseError: (502, "Invalid Conference service response"),
     InvalidRequestError: (422, "Invalid request data"),
     AuthenticationError: (401, "Authentication failed"),
     AlreadyExistsError: (409, "Resource already exists"),

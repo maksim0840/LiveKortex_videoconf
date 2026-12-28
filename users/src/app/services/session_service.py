@@ -5,9 +5,9 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.exceptions.security_exceptions import InvalidAccessTokenError
+from livekortex_common.exceptions.security_exceptions import InvalidAccessTokenError
 from app.repositories import GuestRepository, RefreshSessionRepository, UserRepository
-from app.security.jwt_tokens import get_token_issuer
+from livekortex_common.security.jwt_token_decoder import JwtTokenDecoder
 
 
 class AuthenticateRequest(BaseModel):
@@ -28,14 +28,14 @@ class ActiveSession:
 
 class SessionService:
     def __init__(self, session: AsyncSession) -> None:
-        self.token_issuer = get_token_issuer()
+        self.token_decoder = JwtTokenDecoder()
         self.sessions = RefreshSessionRepository(session)
         self.users = UserRepository(session)
         self.guests = GuestRepository(session)
 
     async def authenticate(self, *, access_token: str) -> ActiveSession:
         data = AuthenticateRequest(access_token=access_token)
-        claims = self.token_issuer.decode_access_token(data.access_token.get_secret_value())
+        claims = self.token_decoder.decode_access_token(data.access_token.get_secret_value())
         current = await self.sessions.get_by_id(claims.session_id)
         now = datetime.now(timezone.utc)
         if current is None or current.revoked_at is not None or current.expires_at <= now:

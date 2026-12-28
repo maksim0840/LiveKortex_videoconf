@@ -7,8 +7,7 @@ import type { ConnectionDetails } from '@/lib/types';
 import { ClientApiError } from '@/lib/auth-client';
 import { useAuth } from '@/lib/AuthProvider';
 import { useConference } from '@/lib/ConferenceProvider';
-import { joinConference, joinConferenceAsNewGuest } from '@/lib/conference-client';
-import { GuestDialog } from '@/lib/GuestDialog';
+import { joinConference } from '@/lib/conference-client';
 import { LoginDialog } from '@/lib/LoginDialog';
 import { RoomConference } from '@/lib/RoomConference';
 import { ConferenceLoading } from '@/lib/ConferenceLoading';
@@ -26,13 +25,10 @@ export function PageClientImpl(props: {
   const [details, setDetails] = useState<ConnectionDetails>();
   const [error, setError] = useState('');
   const [loginOpen, setLoginOpen] = useState(false);
-  const [guestOpen, setGuestOpen] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [needsLogin, setNeedsLogin] = useState(false);
   const [checking, setChecking] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const established = useRef<{ attempt: number; authenticated: boolean }>();
-  const guestJoined = useRef(false);
-  const submitting = useRef(false);
   const connectionRequest = useRef<{
     attempt: number;
     authenticated: boolean;
@@ -54,27 +50,24 @@ export function PageClientImpl(props: {
     )
       return;
     let active = true;
-    setChecking(false);
+    setChecking(true);
     setDetails(undefined);
     setError('');
+    setNeedsLogin(false);
     if (attempt === 0) {
       const prepared = take(props.roomName);
       if (prepared) {
-        guestJoined.current = !authenticated;
         established.current = { attempt, authenticated };
         setDetails(prepared);
+        setChecking(false);
         return;
       }
     }
     if (authError) {
       setError(authError);
+      setChecking(false);
       return;
     }
-    if (!authenticated && !guestJoined.current) {
-      setGuestOpen(true);
-      return;
-    }
-    setGuestOpen(false);
     const load = async () => {
       try {
         if (
@@ -92,15 +85,19 @@ export function PageClientImpl(props: {
         if (active) {
           established.current = { attempt, authenticated };
           setDetails(connection);
+          setLoginOpen(false);
         }
       } catch (error) {
         if (!active) return;
         if (error instanceof ClientApiError && error.status === 401) {
-          void reload();
-          guestJoined.current = false;
-          setGuestOpen(true);
+          await reload();
+          if (!active) return;
+          setNeedsLogin(true);
+          setLoginOpen(true);
         }
         setError(error instanceof Error ? error.message : 'Не удалось подключиться к конференции.');
+      } finally {
+        if (active) setChecking(false);
       }
     };
     void load();
@@ -109,31 +106,10 @@ export function PageClientImpl(props: {
     };
   }, [props.roomName, attempt, take, reload, authenticated, loading, authError]);
 
-  async function joinAsGuest(name: string) {
-    if (submitting.current) return;
-    submitting.current = true;
-    setPending(true);
-    setError('');
-    try {
-      const connection = await joinConferenceAsNewGuest(props.roomName, name);
-      guestJoined.current = true;
-      established.current = { attempt, authenticated };
-      setDetails(connection);
-      setGuestOpen(false);
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Не удалось войти в конференцию.');
-    } finally {
-      submitting.current = false;
-      setPending(false);
-    }
-  }
-
   return (
     <>
-      {checking ||
-      pending ||
-      (!details && !error && (loading || authenticated || guestJoined.current)) ? (
-        !guestOpen && <ConferenceLoading />
+      {checking || loading || (!details && !error) ? (
+        <ConferenceLoading />
       ) : details && !error ? (
         <RoomConference
           key={attempt}
@@ -145,44 +121,29 @@ export function PageClientImpl(props: {
         />
       ) : (
         <main className={styles.statusPage} data-lk-theme="default" lang="ru">
-          <p className={error ? styles.error : undefined} role={error ? 'alert' : 'status'}>
-            {error ||
-              (!loading && !authenticated && !guestJoined.current
-                ? 'Укажите имя, чтобы войти в конференцию, или войдите в аккаунт.'
-                : 'Подключаемся к конференции…')}
+          <p className={styles.error} role="alert">
+            {error}
           </p>
           <div className={styles.actions}>
-            {(error || (!loading && !authenticated)) && (
-              <button
-                className="lk-button"
-                type="button"
-                disabled={pending}
-                onClick={() => {
+            <button
+              className="lk-button"
+              type="button"
+              onClick={() => {
+                if (needsLogin) setLoginOpen(true);
+                else {
                   if (authError) void reload();
                   setAttempt((value) => value + 1);
-                }}
-              >
-                {error ? 'Попробовать снова' : 'Войти в конференцию'}
-              </button>
-            )}
+                }
+              }}
+            >
+              {needsLogin ? 'Войти в аккаунт' : 'Попробовать снова'}
+            </button>
             <Link className="lk-button" href="/">
               На главную
             </Link>
           </div>
         </main>
       )}
-      <GuestDialog
-        mode="join"
-        open={guestOpen}
-        pending={pending}
-        error={error}
-        onClose={() => setGuestOpen(false)}
-        onContinue={joinAsGuest}
-        onSignIn={() => {
-          setGuestOpen(false);
-          setLoginOpen(true);
-        }}
-      />
       <LoginDialog
         open={loginOpen}
         onClose={() => setLoginOpen(false)}

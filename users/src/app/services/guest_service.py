@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -5,7 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config.token_config import TokenSettings
 from app.models import Guest
 from app.repositories import GuestRepository
-from app.schemas.guest_schemas import GuestCreateRequest
+from app.schemas.guest_schemas import GuestCreateRequest, GuestGetByIdRequest
+from app.exceptions.service_exceptions import GuestNotFoundError
 
 
 class GuestService:
@@ -39,4 +42,14 @@ class GuestService:
         except Exception:
             await self.session.rollback()
             raise
+        return guest
+
+    async def get_guest_by_id(self, *, guest_id: UUID) -> Guest:
+        # Валидация параметров через pydantic
+        data = GuestGetByIdRequest(guest_id=guest_id)
+        guest_id = data.guest_id
+
+        guest = await self.repository.get_by_id(guest_id)
+        if guest is None:
+            raise GuestNotFoundError("Guest not found")
         return guest

@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x17lk/users/v1/users.proto\x12\x0blk.users.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9e\x01\n\x04User\x12\n\n\x02id\x18\x01 \x01(\t\x12\r\n\x05\x65mail\x18\x02 \x01(\t\x12\x14\n\x0c\x64isplay_name\x18\x03 \x01(\t\x12\x19\n\x11is_email_verified\x18\x04 \x01(\x08\x12\x1a\n\x12two_factor_enabled\x18\x05 \x01(\x08\x12.\n\ncreated_at\x18\x06 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"L\n\x13RegisterUserRequest\x12\r\n\x05\x65mail\x18\x01 \x01(\t\x12\x10\n\x08password\x18\x02 \x01(\t\x12\x14\n\x0c\x64isplay_name\x18\x03 \x01(\t\"7\n\x14RegisterUserResponse\x12\x1f\n\x04user\x18\x01 \x01(\x0b\x32\x11.lk.users.v1.User2c\n\x0cUsersService\x12S\n\x0cRegisterUser\x12 .lk.users.v1.RegisterUserRequest\x1a!.lk.users.v1.RegisterUserResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x17lk/users/v1/users.proto\x12\x0blk.users.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9e\x01\n\x04User\x12\n\n\x02id\x18\x01 \x01(\t\x12\r\n\x05\x65mail\x18\x02 \x01(\t\x12\x14\n\x0c\x64isplay_name\x18\x03 \x01(\t\x12\x19\n\x11is_email_verified\x18\x04 \x01(\x08\x12\x1a\n\x12two_factor_enabled\x18\x05 \x01(\x08\x12.\n\ncreated_at\x18\x06 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"L\n\x13RegisterUserRequest\x12\r\n\x05\x65mail\x18\x01 \x01(\t\x12\x10\n\x08password\x18\x02 \x01(\t\x12\x14\n\x0c\x64isplay_name\x18\x03 \x01(\t\"%\n\x12GetUserByIdRequest\x12\x0f\n\x07user_id\x18\x01 \x01(\t\"7\n\x14RegisterUserResponse\x12\x1f\n\x04user\x18\x01 \x01(\x0b\x32\x11.lk.users.v1.User\"6\n\x13GetUserByIdResponse\x12\x1f\n\x04user\x18\x01 \x01(\x0b\x32\x11.lk.users.v1.User2\xb5\x01\n\x0cUsersService\x12S\n\x0cRegisterUser\x12 .lk.users.v1.RegisterUserRequest\x1a!.lk.users.v1.RegisterUserResponse\x12P\n\x0bGetUserById\x12\x1f.lk.users.v1.GetUserByIdRequest\x1a .lk.users.v1.GetUserByIdResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -36,8 +36,12 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_USER']._serialized_end=232
   _globals['_REGISTERUSERREQUEST']._serialized_start=234
   _globals['_REGISTERUSERREQUEST']._serialized_end=310
-  _globals['_REGISTERUSERRESPONSE']._serialized_start=312
-  _globals['_REGISTERUSERRESPONSE']._serialized_end=367
-  _globals['_USERSSERVICE']._serialized_start=369
-  _globals['_USERSSERVICE']._serialized_end=468
+  _globals['_GETUSERBYIDREQUEST']._serialized_start=312
+  _globals['_GETUSERBYIDREQUEST']._serialized_end=349
+  _globals['_REGISTERUSERRESPONSE']._serialized_start=351
+  _globals['_REGISTERUSERRESPONSE']._serialized_end=406
+  _globals['_GETUSERBYIDRESPONSE']._serialized_start=408
+  _globals['_GETUSERBYIDRESPONSE']._serialized_end=462
+  _globals['_USERSSERVICE']._serialized_start=465
+  _globals['_USERSSERVICE']._serialized_end=646
 # @@protoc_insertion_point(module_scope)

@@ -2,8 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status
 
-from app.http_api.authentication import user_access_token
-from app.http_api.dependencies import get_totp_service
+from app.http_api.dependencies import get_totp_service, user_access_token
 from app.schemas.auth_schemas import TokenPair
 from app.schemas.totp_schemas import (
     BeginTotpSetupRequest, ConfirmTotpSetupRequest, DisableTotpRequest,
