@@ -5,6 +5,7 @@ from app.exceptions.service_exceptions import (
 )
 from app.grpc_clients.conference_grpc_client import ConferenceGrpcClient
 from app.schemas.conference_schemas import ConferenceDetails, ConferenceJoinDetails
+from app.schemas.guest_schemas import GuestAccess
 from livekortex_common.security.jwt_token_decoder import AccessTokenClaims
 from app.services.guest_service import GuestService
 from app.services.serialization import parse_conference_response
@@ -17,10 +18,18 @@ class ConferenceService:
         self.user_service = user_service
         self.guest_service = guest_service
 
-    async def create_conference(self, *, principal: AccessTokenClaims, name: str, description: str | None = None) -> ConferenceDetails:
+    async def create_guest_for_active_conference(self, *, short_id: str, display_name: str) -> GuestAccess:
+        response = await self.client.get_active_conference_by_short_id(short_id=short_id)
+        conference = parse_conference_response(response.conference, ConferenceDetails)
+        return await self.guest_service.create_guest(display_name=display_name, room_name=conference.short_id)
+
+    async def create_conference_by_user(self, *, principal: AccessTokenClaims, name: str, description: str | None = None) -> ConferenceDetails:
         if principal.subject_type != "user":
             raise PermissionDeniedError("Guests cannot create conference")
-        response = await self.client.create_conference(owner_id=str(principal.subject_id), name=name, description=description)
+        response = await self.client.create_conference_by_user(
+            owner_id=str(principal.subject_id), started_by_id=str(principal.subject_id),
+            name=name, description=description,
+        )
         return parse_conference_response(response.conference, ConferenceDetails)
 
     async def get_conference_by_id(self, *, principal: AccessTokenClaims, conference_id: UUID) -> ConferenceDetails:
@@ -52,10 +61,10 @@ class ConferenceService:
         )
         return parse_conference_response(response.conference, ConferenceDetails)
 
-    async def deactivate_conference(self, *, principal: AccessTokenClaims, conference_id: UUID) -> ConferenceDetails:
+    async def deactivate_conference_by_user(self, *, principal: AccessTokenClaims, conference_id: UUID) -> ConferenceDetails:
         if principal.subject_type != "user":
             raise PermissionDeniedError("User access required")
-        response = await self.client.deactivate_conference(
+        response = await self.client.deactivate_conference_by_user(
             user_id=str(principal.subject_id), conference_id=str(conference_id)
         )
         return parse_conference_response(response.conference, ConferenceDetails)

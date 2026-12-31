@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import select
@@ -28,6 +29,12 @@ class ConferenceRepository:
             statement = statement.with_for_update()
         return await self.session.scalar(statement.execution_options(populate_existing=for_update))
 
+    # Получаем id всех активных конференций
+    async def get_active_ids(self) -> list[UUID]:
+        statement = select(Conference.id).where(Conference.is_active.is_(True))
+        conference_ids = await self.session.scalars(statement)
+        return list(conference_ids.all())
+
     # Добавляем конференцию
     # не фиксируем измнения комитом: требуется commit/rollback после выполнения
     async def add(self, conference: Conference) -> Conference:
@@ -49,6 +56,12 @@ class ConferenceRepository:
 
     # Отключаем конференцию (помечаем как неактивную)
     # не фиксируем измнения комитом: требуется commit/rollback после выполнения
-    async def deactivate(self, conference: Conference) -> None:
+    async def deactivate(
+        self, conference: Conference, *, ended_at: datetime,
+        manual_end: bool, ended_by_id: UUID | None,
+    ) -> None:
         conference.is_active = False
+        conference.ended_at = ended_at
+        conference.manual_end = manual_end
+        conference.ended_by_id = ended_by_id
         await self.session.flush()

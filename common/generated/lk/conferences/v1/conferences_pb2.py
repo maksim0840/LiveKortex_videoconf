@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n#lk/conferences/v1/conferences.proto\x12\x11lk.conferences.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe7\x01\n\nConference\x12\n\n\x02id\x18\x01 \x01(\t\x12\x10\n\x08owner_id\x18\x02 \x01(\t\x12\x10\n\x08short_id\x18\x03 \x01(\t\x12\x0c\n\x04name\x18\x04 \x01(\t\x12\x18\n\x0b\x64\x65scription\x18\x05 \x01(\tH\x00\x88\x01\x01\x12\x11\n\tis_active\x18\x06 \x01(\x08\x12.\n\ncreated_at\x18\x07 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12.\n\nupdated_at\x18\x08 \x01(\x0b\x32\x1a.google.protobuf.TimestampB\x0e\n\x0c_description\"X\n\x1b\x43onferenceConnectionDetails\x12\x12\n\nserver_url\x18\x01 \x01(\t\x12\x12\n\nuser_token\x18\x02 \x01(\t\x12\x11\n\tuser_name\x18\x03 \x01(\t\"c\n\x17\x43reateConferenceRequest\x12\x10\n\x08owner_id\x18\x01 \x01(\t\x12\x0c\n\x04name\x18\x02 \x01(\t\x12\x18\n\x0b\x64\x65scription\x18\x03 \x01(\tH\x00\x88\x01\x01\x42\x0e\n\x0c_description\"1\n\x18GetConferenceByIdRequest\x12\x15\n\rconference_id\x18\x01 \x01(\t\"7\n#GetActiveConferenceByShortIdRequest\x12\x10\n\x08short_id\x18\x01 \x01(\t\"S\n\x1bUpdateConferenceNameRequest\x12\x0f\n\x07user_id\x18\x01 \x01(\t\x12\x15\n\rconference_id\x18\x02 \x01(\t\x12\x0c\n\x04name\x18\x03 \x01(\t\"a\n\"UpdateConferenceDescriptionRequest\x12\x0f\n\x07user_id\x18\x01 \x01(\t\x12\x15\n\rconference_id\x18\x02 \x01(\t\x12\x13\n\x0b\x64\x65scription\x18\x03 \x01(\t\"E\n\x1b\x44\x65\x61\x63tivateConferenceRequest\x12\x0f\n\x07user_id\x18\x01 \x01(\t\x12\x15\n\rconference_id\x18\x02 \x01(\t\"]\n%GetJoinTokenToActiveConferenceRequest\x12\x0f\n\x07user_id\x18\x01 \x01(\t\x12\x11\n\tuser_name\x18\x02 \x01(\t\x12\x10\n\x08short_id\x18\x03 \x01(\t\"M\n\x18\x43reateConferenceResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"N\n\x19GetConferenceByIdResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"Y\n$GetActiveConferenceByShortIdResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"Q\n\x1cUpdateConferenceNameResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"X\n#UpdateConferenceDescriptionResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"Q\n\x1c\x44\x65\x61\x63tivateConferenceResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"l\n&GetJoinTokenToActiveConferenceResponse\x12\x42\n\nconnection\x18\x01 \x01(\x0b\x32..lk.conferences.v1.ConferenceConnectionDetails2\x9c\x07\n\x12\x43onferencesService\x12k\n\x10\x43reateConference\x12*.lk.conferences.v1.CreateConferenceRequest\x1a+.lk.conferences.v1.CreateConferenceResponse\x12n\n\x11GetConferenceById\x12+.lk.conferences.v1.GetConferenceByIdRequest\x1a,.lk.conferences.v1.GetConferenceByIdResponse\x12\x8f\x01\n\x1cGetActiveConferenceByShortId\x12\x36.lk.conferences.v1.GetActiveConferenceByShortIdRequest\x1a\x37.lk.conferences.v1.GetActiveConferenceByShortIdResponse\x12w\n\x14UpdateConferenceName\x12..lk.conferences.v1.UpdateConferenceNameRequest\x1a/.lk.conferences.v1.UpdateConferenceNameResponse\x12\x8c\x01\n\x1bUpdateConferenceDescription\x12\x35.lk.conferences.v1.UpdateConferenceDescriptionRequest\x1a\x36.lk.conferences.v1.UpdateConferenceDescriptionResponse\x12w\n\x14\x44\x65\x61\x63tivateConference\x12..lk.conferences.v1.DeactivateConferenceRequest\x1a/.lk.conferences.v1.DeactivateConferenceResponse\x12\x95\x01\n\x1eGetJoinTokenToActiveConference\x12\x38.lk.conferences.v1.GetJoinTokenToActiveConferenceRequest\x1a\x39.lk.conferences.v1.GetJoinTokenToActiveConferenceResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n#lk/conferences/v1/conferences.proto\x12\x11lk.conferences.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc7\x03\n\nConference\x12\n\n\x02id\x18\x01 \x01(\t\x12\x10\n\x08owner_id\x18\x02 \x01(\t\x12\x10\n\x08short_id\x18\x03 \x01(\t\x12\x0c\n\x04name\x18\x04 \x01(\t\x12\x18\n\x0b\x64\x65scription\x18\x05 \x01(\tH\x00\x88\x01\x01\x12\x11\n\tis_active\x18\x06 \x01(\x08\x12.\n\ncreated_at\x18\x07 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12.\n\nupdated_at\x18\x08 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12.\n\nstarted_at\x18\t \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x14\n\x0cmanual_start\x18\n \x01(\x08\x12\x1a\n\rstarted_by_id\x18\x0b \x01(\tH\x01\x88\x01\x01\x12,\n\x08\x65nded_at\x18\x0c \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x12\n\nmanual_end\x18\r \x01(\x08\x12\x18\n\x0b\x65nded_by_id\x18\x0e \x01(\tH\x02\x88\x01\x01\x42\x0e\n\x0c_descriptionB\x10\n\x0e_started_by_idB\x0e\n\x0c_ended_by_id\"X\n\x1b\x43onferenceConnectionDetails\x12\x12\n\nserver_url\x18\x01 \x01(\t\x12\x12\n\nuser_token\x18\x02 \x01(\t\x12\x11\n\tuser_name\x18\x03 \x01(\t\"\x80\x01\n\x1d\x43reateConferenceByUserRequest\x12\x10\n\x08owner_id\x18\x01 \x01(\t\x12\x15\n\rstarted_by_id\x18\x02 \x01(\t\x12\x0c\n\x04name\x18\x03 \x01(\t\x12\x18\n\x0b\x64\x65scription\x18\x04 \x01(\tH\x00\x88\x01\x01\x42\x0e\n\x0c_description\"1\n\x18GetConferenceByIdRequest\x12\x15\n\rconference_id\x18\x01 \x01(\t\"7\n#GetActiveConferenceByShortIdRequest\x12\x10\n\x08short_id\x18\x01 \x01(\t\"S\n\x1bUpdateConferenceNameRequest\x12\x0f\n\x07user_id\x18\x01 \x01(\t\x12\x15\n\rconference_id\x18\x02 \x01(\t\x12\x0c\n\x04name\x18\x03 \x01(\t\"a\n\"UpdateConferenceDescriptionRequest\x12\x0f\n\x07user_id\x18\x01 \x01(\t\x12\x15\n\rconference_id\x18\x02 \x01(\t\x12\x13\n\x0b\x64\x65scription\x18\x03 \x01(\t\"K\n!DeactivateConferenceByUserRequest\x12\x0f\n\x07user_id\x18\x01 \x01(\t\x12\x15\n\rconference_id\x18\x02 \x01(\t\"]\n%GetJoinTokenToActiveConferenceRequest\x12\x0f\n\x07user_id\x18\x01 \x01(\t\x12\x11\n\tuser_name\x18\x02 \x01(\t\x12\x10\n\x08short_id\x18\x03 \x01(\t\"S\n\x1e\x43reateConferenceByUserResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"N\n\x19GetConferenceByIdResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"Y\n$GetActiveConferenceByShortIdResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"Q\n\x1cUpdateConferenceNameResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"X\n#UpdateConferenceDescriptionResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"W\n\"DeactivateConferenceByUserResponse\x12\x31\n\nconference\x18\x01 \x01(\x0b\x32\x1d.lk.conferences.v1.Conference\"l\n&GetJoinTokenToActiveConferenceResponse\x12\x42\n\nconnection\x18\x01 \x01(\x0b\x32..lk.conferences.v1.ConferenceConnectionDetails2\xc1\x07\n\x12\x43onferencesService\x12}\n\x16\x43reateConferenceByUser\x12\x30.lk.conferences.v1.CreateConferenceByUserRequest\x1a\x31.lk.conferences.v1.CreateConferenceByUserResponse\x12n\n\x11GetConferenceById\x12+.lk.conferences.v1.GetConferenceByIdRequest\x1a,.lk.conferences.v1.GetConferenceByIdResponse\x12\x8f\x01\n\x1cGetActiveConferenceByShortId\x12\x36.lk.conferences.v1.GetActiveConferenceByShortIdRequest\x1a\x37.lk.conferences.v1.GetActiveConferenceByShortIdResponse\x12w\n\x14UpdateConferenceName\x12..lk.conferences.v1.UpdateConferenceNameRequest\x1a/.lk.conferences.v1.UpdateConferenceNameResponse\x12\x8c\x01\n\x1bUpdateConferenceDescription\x12\x35.lk.conferences.v1.UpdateConferenceDescriptionRequest\x1a\x36.lk.conferences.v1.UpdateConferenceDescriptionResponse\x12\x89\x01\n\x1a\x44\x65\x61\x63tivateConferenceByUser\x12\x34.lk.conferences.v1.DeactivateConferenceByUserRequest\x1a\x35.lk.conferences.v1.DeactivateConferenceByUserResponse\x12\x95\x01\n\x1eGetJoinTokenToActiveConference\x12\x38.lk.conferences.v1.GetJoinTokenToActiveConferenceRequest\x1a\x39.lk.conferences.v1.GetJoinTokenToActiveConferenceResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,37 +33,37 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'lk.conferences.v1.conferenc
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
   _globals['_CONFERENCE']._serialized_start=92
-  _globals['_CONFERENCE']._serialized_end=323
-  _globals['_CONFERENCECONNECTIONDETAILS']._serialized_start=325
-  _globals['_CONFERENCECONNECTIONDETAILS']._serialized_end=413
-  _globals['_CREATECONFERENCEREQUEST']._serialized_start=415
-  _globals['_CREATECONFERENCEREQUEST']._serialized_end=514
-  _globals['_GETCONFERENCEBYIDREQUEST']._serialized_start=516
-  _globals['_GETCONFERENCEBYIDREQUEST']._serialized_end=565
-  _globals['_GETACTIVECONFERENCEBYSHORTIDREQUEST']._serialized_start=567
-  _globals['_GETACTIVECONFERENCEBYSHORTIDREQUEST']._serialized_end=622
-  _globals['_UPDATECONFERENCENAMEREQUEST']._serialized_start=624
-  _globals['_UPDATECONFERENCENAMEREQUEST']._serialized_end=707
-  _globals['_UPDATECONFERENCEDESCRIPTIONREQUEST']._serialized_start=709
-  _globals['_UPDATECONFERENCEDESCRIPTIONREQUEST']._serialized_end=806
-  _globals['_DEACTIVATECONFERENCEREQUEST']._serialized_start=808
-  _globals['_DEACTIVATECONFERENCEREQUEST']._serialized_end=877
-  _globals['_GETJOINTOKENTOACTIVECONFERENCEREQUEST']._serialized_start=879
-  _globals['_GETJOINTOKENTOACTIVECONFERENCEREQUEST']._serialized_end=972
-  _globals['_CREATECONFERENCERESPONSE']._serialized_start=974
-  _globals['_CREATECONFERENCERESPONSE']._serialized_end=1051
-  _globals['_GETCONFERENCEBYIDRESPONSE']._serialized_start=1053
-  _globals['_GETCONFERENCEBYIDRESPONSE']._serialized_end=1131
-  _globals['_GETACTIVECONFERENCEBYSHORTIDRESPONSE']._serialized_start=1133
-  _globals['_GETACTIVECONFERENCEBYSHORTIDRESPONSE']._serialized_end=1222
-  _globals['_UPDATECONFERENCENAMERESPONSE']._serialized_start=1224
-  _globals['_UPDATECONFERENCENAMERESPONSE']._serialized_end=1305
-  _globals['_UPDATECONFERENCEDESCRIPTIONRESPONSE']._serialized_start=1307
-  _globals['_UPDATECONFERENCEDESCRIPTIONRESPONSE']._serialized_end=1395
-  _globals['_DEACTIVATECONFERENCERESPONSE']._serialized_start=1397
-  _globals['_DEACTIVATECONFERENCERESPONSE']._serialized_end=1478
-  _globals['_GETJOINTOKENTOACTIVECONFERENCERESPONSE']._serialized_start=1480
-  _globals['_GETJOINTOKENTOACTIVECONFERENCERESPONSE']._serialized_end=1588
-  _globals['_CONFERENCESSERVICE']._serialized_start=1591
-  _globals['_CONFERENCESSERVICE']._serialized_end=2515
+  _globals['_CONFERENCE']._serialized_end=547
+  _globals['_CONFERENCECONNECTIONDETAILS']._serialized_start=549
+  _globals['_CONFERENCECONNECTIONDETAILS']._serialized_end=637
+  _globals['_CREATECONFERENCEBYUSERREQUEST']._serialized_start=640
+  _globals['_CREATECONFERENCEBYUSERREQUEST']._serialized_end=768
+  _globals['_GETCONFERENCEBYIDREQUEST']._serialized_start=770
+  _globals['_GETCONFERENCEBYIDREQUEST']._serialized_end=819
+  _globals['_GETACTIVECONFERENCEBYSHORTIDREQUEST']._serialized_start=821
+  _globals['_GETACTIVECONFERENCEBYSHORTIDREQUEST']._serialized_end=876
+  _globals['_UPDATECONFERENCENAMEREQUEST']._serialized_start=878
+  _globals['_UPDATECONFERENCENAMEREQUEST']._serialized_end=961
+  _globals['_UPDATECONFERENCEDESCRIPTIONREQUEST']._serialized_start=963
+  _globals['_UPDATECONFERENCEDESCRIPTIONREQUEST']._serialized_end=1060
+  _globals['_DEACTIVATECONFERENCEBYUSERREQUEST']._serialized_start=1062
+  _globals['_DEACTIVATECONFERENCEBYUSERREQUEST']._serialized_end=1137
+  _globals['_GETJOINTOKENTOACTIVECONFERENCEREQUEST']._serialized_start=1139
+  _globals['_GETJOINTOKENTOACTIVECONFERENCEREQUEST']._serialized_end=1232
+  _globals['_CREATECONFERENCEBYUSERRESPONSE']._serialized_start=1234
+  _globals['_CREATECONFERENCEBYUSERRESPONSE']._serialized_end=1317
+  _globals['_GETCONFERENCEBYIDRESPONSE']._serialized_start=1319
+  _globals['_GETCONFERENCEBYIDRESPONSE']._serialized_end=1397
+  _globals['_GETACTIVECONFERENCEBYSHORTIDRESPONSE']._serialized_start=1399
+  _globals['_GETACTIVECONFERENCEBYSHORTIDRESPONSE']._serialized_end=1488
+  _globals['_UPDATECONFERENCENAMERESPONSE']._serialized_start=1490
+  _globals['_UPDATECONFERENCENAMERESPONSE']._serialized_end=1571
+  _globals['_UPDATECONFERENCEDESCRIPTIONRESPONSE']._serialized_start=1573
+  _globals['_UPDATECONFERENCEDESCRIPTIONRESPONSE']._serialized_end=1661
+  _globals['_DEACTIVATECONFERENCEBYUSERRESPONSE']._serialized_start=1663
+  _globals['_DEACTIVATECONFERENCEBYUSERRESPONSE']._serialized_end=1750
+  _globals['_GETJOINTOKENTOACTIVECONFERENCERESPONSE']._serialized_start=1752
+  _globals['_GETJOINTOKENTOACTIVECONFERENCERESPONSE']._serialized_end=1860
+  _globals['_CONFERENCESSERVICE']._serialized_start=1863
+  _globals['_CONFERENCESSERVICE']._serialized_end=2824
 # @@protoc_insertion_point(module_scope)

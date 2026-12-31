@@ -15,3 +15,4 @@ class ConferenceSettings(BaseSettings):
     )
 
     conference_create_max_attempts: int = Field(default=10, gt=0)
+    conference_deactivation_interval_seconds: int = Field(default=60, gt=0)

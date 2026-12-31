@@ -8,7 +8,7 @@ describe('ConferenceApi', () => {
     const client = new ConferenceApi('https://gateway.test', tokens(), vi.fn(), fetcher);
     await client.createConference(input);
     const [url, options] = fetcher.mock.calls[0];
-    expect(url).toBe('https://gateway.test/api/v1/conference/create-conference');
+    expect(url).toBe('https://gateway.test/api/v1/conference/create-conference-by-user');
     expect(options.headers.Authorization).toBe('Bearer access-1');
     expect(JSON.parse(options.body)).toEqual(input);
   });

@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Index, String, Text, Uuid, func, true
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Index, String, Text, Uuid, false, func, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
@@ -22,6 +22,14 @@ class Conference(Base):
     is_active: Mapped[bool] = mapped_column(
         Boolean, default=True, server_default=true(), nullable=False,
     )
+
+    # Информация о начале и заврешии конференции
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    manual_start: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false(), nullable=False)
+    manual_end: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false(), nullable=False)
+    started_by_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
+    ended_by_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False,

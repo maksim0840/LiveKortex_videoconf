@@ -88,9 +88,9 @@ describe('conference creation and automatic joining', () => {
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual(conference);
     expect(fetcher.mock.calls.map(([url]) => new URL(url).pathname)).toEqual([
-      '/api/v1/conference/create-conference',
+      '/api/v1/conference/create-conference-by-user',
       '/api/v1/auth/refresh',
-      '/api/v1/conference/create-conference',
+      '/api/v1/conference/create-conference-by-user',
     ]);
     expect(fetcher.mock.calls[0][1].headers.Authorization).toBe('Bearer access-1');
     expect(fetcher.mock.calls[2][1].headers.Authorization).toBe('Bearer access-2');
@@ -112,6 +112,12 @@ describe('conference creation and automatic joining', () => {
       { ...input, description: 1 },
       { ...input, access_token: 'spoofed' },
       { ...input, owner_id: 'spoofed' },
+      { ...input, started_by_id: conference.owner_id },
+      { ...input, started_at: conference.started_at },
+      { ...input, manual_start: true },
+      { ...input, ended_at: conference.started_at },
+      { ...input, manual_end: true },
+      { ...input, ended_by_id: conference.owner_id },
       { ...input, room_name: shortId },
     ]) {
       expect((await create(request(body, `${SESSION_COOKIE}=${id}`))).status).toBe(422);
@@ -139,5 +145,18 @@ describe('conference creation and automatic joining', () => {
         description: description ?? null,
       });
     }
+  });
+
+  it('rejects invalid lifecycle responses before exposing them or requesting a join token', async () => {
+    const id = authSessions.create(tokens(), 'user@example.com');
+    const invalid = { ...conference, started_at: null };
+    const fetcher = vi.fn().mockImplementation(async () => Response.json(invalid, { status: 201 }));
+    vi.stubGlobal('fetch', fetcher);
+    const response = await create(request(input, `${SESSION_COOKIE}=${id}`));
+    expect(response.status).toBe(502);
+    const created = vi.fn();
+    await expect(prepareConference(null, created, input)).rejects.toMatchObject({ status: 502 });
+    expect(created).not.toHaveBeenCalled();
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });

@@ -20,8 +20,8 @@ cp livekit_server/.env.example livekit_server/.env
 python3 -c 'import secrets; print(secrets.token_hex(32))'
 ```
 
-Те же ключ и секрет должны использоваться в `api_gateway/.env` и, пока фронтенд
-сам выдаёт токены, в `frontend/.env.local`. Значения `devkey` и `secret` из режима
+Те же ключ и секрет должны использоваться в `conferences/.env`.
+Значения `devkey` и `secret` из режима
 разработки замените перед использованием этого Compose.
 Файл `.env` уже исключён из Git общим `.gitignore`.
 
@@ -45,13 +45,30 @@ docker compose --env-file livekit_server/.env -f livekit_server/docker-compose.y
 `7882/UDP` для WebRTC UDP mux. При host networking отдельный раздел `ports` не нужен.
 После первого запуска Docker перезапускает контейнер согласно `unless-stopped`.
 
+По умолчанию Compose рассчитан на локальную разработку:
+`LIVEKIT_USE_EXTERNAL_IP=false` отключает определение публичного адреса через STUN,
+а `LIVEKIT_ENABLE_LOOPBACK_CANDIDATE=true` разрешает WebRTC через loopback.
+Это позволяет браузеру на том же компьютере подключаться к `ws://localhost:7880`,
+в том числе при включённом VPN, чей внешний адрес недоступен для входящих соединений.
+
+На публичном сервере задайте в `livekit_server/.env`:
+
+```dotenv
+LIVEKIT_USE_EXTERNAL_IP=true
+LIVEKIT_ENABLE_LOOPBACK_CANDIDATE=false
+```
+
+Публичный адрес, определённый через STUN, должен вести на этот сервер;
+`7881/TCP` и `7882/UDP` должны быть доступны клиентам. Адрес выхода VPN
+без проброса входящих портов для этого не подходит.
+
 Это базовый запуск сервера без режима `--dev`. HTTPS/WSS и домены настраиваются
 корневым Nginx Compose по разделу «HTTPS/WSS через Nginx» в `../README.md`.
 Gateway обращается к LiveKit по внутреннему HTTP, браузер — по публичному WSS.
 TURN требует отдельной настройки и в этом Compose пока не включён.
 
 В `LIVEKIT_CONFIG` установлено `room.auto_create: false`. Комнаты создаются
-явно через API gateway; токен подключения не должен содержать разрешение
+явно микросервисом Conferences по запросу через API Gateway; токен подключения не должен содержать разрешение
 `room_create=True`. Если комната отсутствует или уже закрылась, LiveKit отклоняет
 подключение и не создаёт её заново. После изменения Compose настройки применяются
 повторным `docker compose ... up -d`; контейнер будет пересоздан.

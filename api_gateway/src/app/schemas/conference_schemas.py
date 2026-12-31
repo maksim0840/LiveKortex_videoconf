@@ -15,6 +15,12 @@ class ConferenceDetails(BaseModel):
     is_active: bool
     created_at: datetime
     updated_at: datetime
+    started_at: datetime
+    manual_start: bool
+    started_by_id: UUID | None = None
+    ended_at: datetime | None = None
+    manual_end: bool
+    ended_by_id: UUID | None = None
 
 
 class ConferenceJoinDetails(BaseModel):
@@ -27,7 +33,7 @@ ConferenceName = Annotated[str, StringConstraints(strip_whitespace=True, min_len
 ConferenceShortId = Annotated[str, StringConstraints(min_length=10, max_length=10, pattern=r"^[0-9]{10}$")]
 
 
-class ConferenceCreateRequest(BaseModel):
+class ConferenceCreateByUserRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: ConferenceName
@@ -50,3 +56,10 @@ class ConferenceJoinTokenRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     short_id: ConferenceShortId
+
+
+class ConferenceGuestCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    short_id: ConferenceShortId
+    display_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]

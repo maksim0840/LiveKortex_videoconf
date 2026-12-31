@@ -1,4 +1,5 @@
 import type { ApiTokenPair } from '../conference-api';
+import type { ConferenceDetails } from '../conference-contract';
 
 export const shortId = '0123456789';
 export const conference = {
@@ -10,7 +11,13 @@ export const conference = {
   is_active: true,
   created_at: '2026-12-28T10:00:00Z',
   updated_at: '2026-12-28T10:00:00Z',
-};
+  started_at: '2026-12-28T10:00:00Z',
+  manual_start: true,
+  started_by_id: '22222222-2222-4222-8222-222222222222',
+  ended_at: null,
+  manual_end: false,
+  ended_by_id: null,
+} satisfies ConferenceDetails;
 export const input = { name: conference.name, description: '' };
 export const connection = {
   server_url: 'ws://localhost:7880',

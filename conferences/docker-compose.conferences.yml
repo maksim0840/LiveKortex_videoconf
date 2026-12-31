@@ -1,0 +1,59 @@
+name: livekortex-conferences
+
+x-conferences-common: &conferences-common
+  image: livekortex/conferences:local
+  build:
+    context: ..
+    dockerfile: conferences/Dockerfile
+  init: true
+  stop_signal: SIGINT
+  stop_grace_period: 15s
+  env_file:
+    - ${CONFERENCES_ENV_FILE:-.env}
+  environment: &conferences-environment
+    POSTGRES_HOST: ${POSTGRES_DOCKER_HOST:-postgres}
+    POSTGRES_PORT: ${POSTGRES_DOCKER_PORT:-5432}
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  networks:
+    - livekortex
+
+services:
+  # Обслуживает gRPC-запросы управления конференциями и выдачи токенов LiveKit
+  conferences:
+    <<: *conferences-common
+    restart: unless-stopped
+    environment:
+      <<: *conferences-environment
+      CONFERENCES_GRPC_HOST: 0.0.0.0
+      CONFERENCES_GRPC_PORT: 50052
+    command:
+      - sh
+      - -c
+      - alembic -c /app/conferences/alembic.ini upgrade head && exec python -m app.main
+    ports:
+      - "127.0.0.1:${CONFERENCES_GRPC_PORT:-50052}:50052"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import socket; socket.create_connection(('127.0.0.1', 50052), timeout=3).close()
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Периодически сверяет комнаты LiveKit и завершает исчезнувшие конференции в БД
+  conferences-worker:
+    <<: *conferences-common
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      conferences:
+        condition: service_healthy
+
+networks:
+  livekortex:
+    external: true
+    name: ${LIVEKORTEX_NETWORK:-livekortex}

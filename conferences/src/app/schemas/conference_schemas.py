@@ -13,9 +13,19 @@ ConferenceShortId = Annotated[
 ]
 
 
-# Создание конференции
-class ConferenceCreateRequest(BaseModel):
+# Создание конференции по команде пользователя
+class ConferenceCreateByUserRequest(BaseModel):
     model_config = ConfigDict(extra="forbid") # запрещаем ввод лишних полей
+
+    owner_id: UUID
+    started_by_id: UUID
+    name: ConferenceName
+    description: str = ""
+
+
+# Автоматическое создание конференции с указанным владельцем
+class ConferenceCreateAutomaticallyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
     owner_id: UUID
     name: ConferenceName
@@ -36,6 +46,10 @@ class ConferenceGetByShortIdRequest(BaseModel):
     short_id: ConferenceShortId
 
 
+class ConferenceGetActiveIdsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
 # Изменение имени конференции
 class ConferenceNameUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -54,12 +68,20 @@ class ConferenceDescriptionUpdateRequest(BaseModel):
     description: str
 
 
-# Отключение конференции
-class ConferenceDeactivateRequest(BaseModel):
+# Отключение конференции по команде пользователя
+class ConferenceDeactivateByUserRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     user_id: UUID
     conference_id: UUID
+
+
+# Автоматическое отключение конференции
+class ConferenceDeactivateAutomaticallyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    conference_id: UUID
+    skip_livekit_delete: bool = True
 
 
 # Получение токена подключения к активной конференции

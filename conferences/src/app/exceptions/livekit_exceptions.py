@@ -2,6 +2,10 @@ class LiveKitServiceError(Exception):
     pass
 
 
+class LiveKitInvalidRoomMetadataError(LiveKitServiceError):
+    pass
+
+
 class LiveKitUnavailableError(LiveKitServiceError):
     pass
 

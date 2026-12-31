@@ -119,3 +119,53 @@ gRPC-обработчики преобразуют входные сообщен
 ```bash
 PYTHONPATH=conferences/src:common/generated python -m unittest discover -s conferences/tests
 ```
+
+## Docker
+
+`Dockerfile` собирает общий образ `livekortex/conferences:local` для API
+и worker. Compose запускает два сервиса:
+
+- `conferences` применяет миграции через Alembic и при успешном завершении
+  запускает gRPC API
+- `conferences-worker` ждёт успешного healthcheck API и запускает планировщик
+
+Healthcheck проверяет доступность gRPC-порта `50052`. API начинает слушать порт
+только после успешного применения миграций, поэтому worker запускается с
+подготовленной базой. Если миграция завершится ошибкой, API не запустится,
+а Compose не запустит worker до готовности API. Миграции выполняются при каждом
+запуске контейнера API; в этой схеме предполагается один экземпляр API.
+
+PostgreSQL должен быть запущен заранее и подключён к внешней Docker-сети
+`livekortex`. База `lk-conferences` и её пользователь должны уже существовать.
+По умолчанию контейнеры подключаются к `postgres:5432`; адрес можно изменить
+через `POSTGRES_DOCKER_HOST` и `POSTGRES_DOCKER_PORT`. Имя внешней сети задаётся
+через `LIVEKORTEX_NETWORK`. Если сеть ещё не создана:
+
+```bash
+docker network create livekortex
+```
+
+В `conferences/.env` задайте `LIVEKIT_URL`, доступный одновременно контейнерам
+и браузеру, например `wss://livekit.example.com`, и соответствующие ключи LiveKit.
+Этот URL используется и для управляющего API, и в ответе клиенту при подключении.
+`localhost` внутри контейнера указывает на сам контейнер, а
+`host.docker.internal` обычно недоступен браузеру на другом компьютере.
+
+Из корня проекта:
+
+```bash
+docker compose --env-file conferences/.env -f conferences/docker-compose.conferences.yml up -d --build
+```
+
+API публикует порт `50052` только на `127.0.0.1` хоста и доступен в общей сети
+как `conferences:50052`. Worker не публикует порты и по умолчанию запускается
+в одном экземпляре. Запуск нескольких worker пока не координируется блокировкой.
+Интервал задаётся через `CONFERENCE_DEACTIVATION_INTERVAL_SECONDS` в `.env`.
+Для изменения файла окружения контейнеров используйте `CONFERENCES_ENV_FILE`;
+для переменных подстановки Compose укажите тот же файл через `--env-file`.
+
+Просмотр логов worker:
+
+```bash
+docker compose --env-file conferences/.env -f conferences/docker-compose.conferences.yml logs -f conferences-worker
+```

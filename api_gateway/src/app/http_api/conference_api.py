@@ -5,9 +5,10 @@ from fastapi import APIRouter, Depends, status
 
 from app.http_api.dependencies import get_conference_service, verified_access_token
 from app.schemas.conference_schemas import (
-    ConferenceCreateRequest, ConferenceDescriptionUpdateRequest, ConferenceDetails,
-    ConferenceJoinDetails, ConferenceJoinTokenRequest, ConferenceNameUpdateRequest, ConferenceShortId,
+    ConferenceCreateByUserRequest, ConferenceDescriptionUpdateRequest, ConferenceDetails,
+    ConferenceGuestCreateRequest, ConferenceJoinDetails, ConferenceJoinTokenRequest, ConferenceNameUpdateRequest, ConferenceShortId,
 )
+from app.schemas.guest_schemas import GuestAccess
 from livekortex_common.security.jwt_token_decoder import AccessTokenClaims
 from app.services.conference_service import ConferenceService
 
@@ -17,10 +18,16 @@ VerifiedAccessToken = Annotated[AccessTokenClaims, Depends(verified_access_token
 Service = Annotated[ConferenceService, Depends(get_conference_service)]
 
 
-@router.post("/create-conference", response_model=ConferenceDetails, status_code=status.HTTP_201_CREATED,
-             summary="Создать конференцию")
-async def create_conference(data: ConferenceCreateRequest, claims: VerifiedAccessToken, service: Service) -> ConferenceDetails:
-    return await service.create_conference(principal=claims, name=data.name, description=data.description)
+@router.post("/guests", response_model=GuestAccess, status_code=status.HTTP_201_CREATED,
+             summary="Создать гостя для входа в активную конференцию")
+async def create_guest_for_active_conference(data: ConferenceGuestCreateRequest, service: Service) -> GuestAccess:
+    return await service.create_guest_for_active_conference(short_id=data.short_id, display_name=data.display_name)
+
+
+@router.post("/create-conference-by-user", response_model=ConferenceDetails, status_code=status.HTTP_201_CREATED,
+             summary="Создать конференцию пользователем")
+async def create_conference_by_user(data: ConferenceCreateByUserRequest, claims: VerifiedAccessToken, service: Service) -> ConferenceDetails:
+    return await service.create_conference_by_user(principal=claims, name=data.name, description=data.description)
 
 
 @router.get("/by-short-id/{short_id}", response_model=ConferenceDetails,
@@ -60,6 +67,6 @@ async def update_conference_description(
     )
 
 
-@router.post("/{conference_id}/deactivate", response_model=ConferenceDetails, summary="Деактивировать конференцию")
-async def deactivate_conference(conference_id: UUID, claims: VerifiedAccessToken, service: Service) -> ConferenceDetails:
-    return await service.deactivate_conference(principal=claims, conference_id=conference_id)
+@router.post("/{conference_id}/deactivate-by-user", response_model=ConferenceDetails, summary="Деактивировать конференцию пользователем")
+async def deactivate_conference_by_user(conference_id: UUID, claims: VerifiedAccessToken, service: Service) -> ConferenceDetails:
+    return await service.deactivate_conference_by_user(principal=claims, conference_id=conference_id)

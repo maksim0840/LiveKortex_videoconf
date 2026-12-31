@@ -1,4 +1,5 @@
 import secrets
+from datetime import datetime, timezone
 from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
@@ -12,9 +13,12 @@ from app.exceptions.service_exceptions import (
 from app.models import Conference
 from app.repositories import ConferenceRepository
 from app.schemas.conference_schemas import (
-    ConferenceCreateRequest,
-    ConferenceDeactivateRequest,
+    ConferenceCreateAutomaticallyRequest,
+    ConferenceCreateByUserRequest,
+    ConferenceDeactivateAutomaticallyRequest,
+    ConferenceDeactivateByUserRequest,
     ConferenceDescriptionUpdateRequest,
+    ConferenceGetActiveIdsRequest,
     ConferenceGetByIdRequest,
     ConferenceGetByShortIdRequest,
     ConferenceJoinTokenRequest,
@@ -30,13 +34,38 @@ class ConferenceService:
         self.livekit_service = livekit_service if livekit_service is not None else LiveKitService()
         self.create_max_attempts = ConferenceSettings().conference_create_max_attempts
 
-    # Создаём конференцию с ограниченным числом попыток генерации свободного short_id
-    async def create_conference(self, *, owner_id: UUID, name: str, description: str = "") -> Conference:
+    # Создаём конференцию по команде пользователя
+    async def create_conference_by_user(self, *, owner_id: UUID, started_by_id: UUID, name: str, description: str = "") -> Conference:
         # Валидация параметров через pydantic
-        data = ConferenceCreateRequest(owner_id=owner_id, name=name, description=description)
+        data = ConferenceCreateByUserRequest(owner_id=owner_id, started_by_id=started_by_id, name=name, description=description)
+        owner_id = data.owner_id
+        started_by_id = data.started_by_id
+        name = data.name
+        description = data.description
+
+        return await self._create_conference(
+            owner_id=owner_id, name=name, description=description,
+            manual_start=True, started_by_id=started_by_id,
+        )
+
+    # Создаём конференцию автоматически с сохранением указанного владельца
+    async def create_conference_automatically(self, *, owner_id: UUID, name: str, description: str = "") -> Conference:
+        # Валидация параметров через pydantic
+        data = ConferenceCreateAutomaticallyRequest(owner_id=owner_id, name=name, description=description)
         owner_id = data.owner_id
         name = data.name
         description = data.description
+
+        return await self._create_conference(
+            owner_id=owner_id, name=name, description=description,
+            manual_start=False, started_by_id=None,
+        )
+
+    # Общая реализация ручного и автоматического создания конференции в БД и LiveKit
+    async def _create_conference(
+        self, *, owner_id: UUID, name: str, description: str = "",
+        manual_start: bool = False, started_by_id: UUID | None = None,
+    ) -> Conference:
 
         # Пробуем создать сессию несколько попыток
         for _ in range(self.create_max_attempts):
@@ -51,9 +80,11 @@ class ConferenceService:
                     short_id=short_id,
                     name=name,
                     description=description,
+                    manual_start=manual_start,
+                    started_by_id=started_by_id,
                 ))
                 # Создаём конференцию на сервере livekit
-                await self.livekit_service.create_conference(owner_id=str(owner_id), room_name=short_id)
+                await self.livekit_service.create_conference(room_name=short_id, conference_id=conference.id)
                 created_room_name = short_id
                 await self.session.commit()
                 return conference
@@ -100,6 +131,11 @@ class ConferenceService:
             raise ConferenceNotFoundError("Conference not found")
         return conference
 
+    # Получаем id всех активных конференций
+    async def get_active_ids(self) -> list[UUID]:
+        data = ConferenceGetActiveIdsRequest()
+        return await self.repository.get_active_ids()
+
     # Изменяем имя конференции с блокировкой записи на время транзакции
     async def update_name(self, *, user_id: UUID, conference_id: UUID, name: str) -> Conference:
         # Валидация параметров через pydantic
@@ -112,8 +148,6 @@ class ConferenceService:
             conference = await self.repository.get_by_id(conference_id, for_update=True)
             if conference is None:
                 raise ConferenceNotFoundError("Conference not found")
-            if conference.owner_id != user_id:
-                raise ConferencePermissionDeniedError("Only the conference owner can change its name")
 
             await self.repository.update_name(conference, name)
             await self.session.commit()
@@ -135,8 +169,6 @@ class ConferenceService:
             conference = await self.repository.get_by_id(conference_id, for_update=True)
             if conference is None:
                 raise ConferenceNotFoundError("Conference not found")
-            if conference.owner_id != user_id:
-                raise ConferencePermissionDeniedError("Only the conference owner can change its description")
 
             await self.repository.update_description(conference, description)
             await self.session.commit()
@@ -146,23 +178,53 @@ class ConferenceService:
             await self.session.rollback()
             raise
 
-    # Отключаем конференцию без возможности повторной активации + удаляем
-    async def deactivate(self, *, user_id: UUID, conference_id: UUID) -> Conference:
+    # Отключаем конференцию по команде пользователя
+    async def deactivate_conference_by_user(self, *, user_id: UUID, conference_id: UUID) -> Conference:
         # Валидация параметров через pydantic
-        data = ConferenceDeactivateRequest(user_id=user_id, conference_id=conference_id)
+        data = ConferenceDeactivateByUserRequest(user_id=user_id, conference_id=conference_id)
         user_id = data.user_id
         conference_id = data.conference_id
 
+        return await self._deactivate_conference(
+            conference_id=conference_id, manual_end=True,
+            ended_by_id=user_id, skip_livekit_delete=False
+        )
+
+    # Отключаем конференцию автоматически без пользователя
+    async def deactivate_conference_automatically(
+            self, *, conference_id: UUID,
+            skip_livekit_delete: bool = True    # пропустить удаление конференции в livekit (если уже известно об её отсутствии)
+    ) -> Conference:
+        # Валидация параметров через pydantic
+        data = ConferenceDeactivateAutomaticallyRequest(
+            conference_id=conference_id, skip_livekit_delete=skip_livekit_delete,
+        )
+        conference_id = data.conference_id
+        skip_livekit_delete = data.skip_livekit_delete
+
+        return await self._deactivate_conference(
+            conference_id=conference_id, manual_end=False,
+            ended_by_id=None, skip_livekit_delete=skip_livekit_delete
+        )
+
+    # Общая реализация ручного и автоматического завершения конференции в БД и LiveKit
+    async def _deactivate_conference(
+            self, *, conference_id: UUID, manual_end: bool = False, ended_by_id: UUID | None = None,
+            skip_livekit_delete: bool = False # пропустить удаление конференции в livekit (если уже известно об её отсутствии)
+    ) -> Conference:
         try:
             conference = await self.repository.get_by_id(conference_id, for_update=True)
             if conference is None:
                 raise ConferenceNotFoundError("Conference not found")
-            if conference.owner_id != user_id:
-                raise ConferencePermissionDeniedError("Only the conference owner can deactivate it")
 
             if conference.is_active:
-                await self.livekit_service.delete_room_if_exists(room_name=conference.short_id) # удаляем с сервера LiveKit
-                await self.repository.deactivate(conference) # помечаем как неактивную в базе данных
+                # Удаляем конференцию из LiveKit
+                if not skip_livekit_delete:
+                    await self.livekit_service.delete_room_if_exists(room_name=conference.short_id) # удаляем с сервера LiveKit
+                # Удаляем деактивируем конференцию из базы данных
+                ended_at = datetime.now(timezone.utc)
+                await self.repository.deactivate(conference, ended_at=ended_at, manual_end=manual_end, ended_by_id=ended_by_id) # помечаем как неактивную в базе данных
+
             await self.session.commit()
             return conference
 

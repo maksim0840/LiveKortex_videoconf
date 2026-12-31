@@ -2,13 +2,14 @@ import asyncio
 import json
 from dataclasses import dataclass, field
 from datetime import timedelta
+from uuid import UUID
 
 import aiohttp
 from livekit import api
 
 from app.config.livekit_config import LiveKitSettings
-from app.exceptions.livekit_exceptions import LiveKitRoomAlreadyExistsError, LiveKitRoomNotFoundError
-from app.schemas.livekit_schemas import LiveKitJoinTokenRequest, LiveKitRoomCreateRequest, LiveKitRoomRequest
+from app.exceptions.livekit_exceptions import LiveKitInvalidRoomMetadataError, LiveKitRoomAlreadyExistsError, LiveKitRoomNotFoundError
+from app.schemas.livekit_schemas import LiveKitGetConferenceIdsRequest, LiveKitJoinTokenRequest, LiveKitRoomCreateRequest, LiveKitRoomRequest
 from app.services.livekit_error_handling import livekit_errors
 
 
@@ -39,19 +40,37 @@ class LiveKitService:
         existing = await livekit_api.room.list_rooms(api.ListRoomsRequest(names=[room_name]))
         return bool(existing.rooms)
 
+    # Получаем id конференций из metadata существующих комнат
+    async def get_conference_ids(self) -> list[UUID]:
+        data = LiveKitGetConferenceIdsRequest()
+
+        async with livekit_errors(), self._livekit_api() as livekit_api:
+            response = await livekit_api.room.list_rooms(api.ListRoomsRequest())
+            conference_ids = []
+            for room in response.rooms:
+                try:
+                    metadata = json.loads(room.metadata) # выгружаем информацию из json словаря, хранящегося в метаданных команты
+                    if not isinstance(metadata, dict) or not isinstance(metadata.get("conference_id"), str):
+                        raise ValueError("Room metadata must contain a conference_id string")
+                    conference_ids.append(UUID(metadata["conference_id"]))
+                except ValueError as error:
+                    raise LiveKitInvalidRoomMetadataError("Invalid conference_id in LiveKit room metadata") from error
+            return conference_ids
+
     # Создаём комнату и возвращаем её SID
-    async def create_conference(self, *, owner_id: str, room_name: str) -> str:
+    async def create_conference(self, *, room_name: str, conference_id: UUID) -> str:
         # Валидация параметров через pydantic
-        data = LiveKitRoomCreateRequest(owner_id=owner_id, room_name=room_name)
-        owner_id = data.owner_id
+        data = LiveKitRoomCreateRequest(room_name=room_name, conference_id=conference_id)
         room_name = data.room_name
+        conference_id = str(data.conference_id)
 
         async with self._create_lock, livekit_errors(), self._livekit_api() as livekit_api:
             if await self._room_exists(livekit_api, room_name):
                 raise LiveKitRoomAlreadyExistsError("LiveKit room already exists")
-            room = await livekit_api.room.create_room(api.CreateRoomRequest(
-                name=room_name, metadata=json.dumps({"created_by": owner_id}),
-            ))
+            metadata = {
+                "conference_id": conference_id,
+            }
+            room = await livekit_api.room.create_room(api.CreateRoomRequest(name=room_name, metadata=json.dumps(metadata)))
             return room.sid
 
     # Выдаём токен подключения к существующей комнате

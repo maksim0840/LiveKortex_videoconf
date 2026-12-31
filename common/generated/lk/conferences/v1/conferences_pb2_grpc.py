@@ -36,10 +36,10 @@ class ConferencesServiceStub:
         Args:
             channel: A grpc.Channel.
         """
-        self.CreateConference = channel.unary_unary(
-                '/lk.conferences.v1.ConferencesService/CreateConference',
-                request_serializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceRequest.SerializeToString,
-                response_deserializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceResponse.FromString,
+        self.CreateConferenceByUser = channel.unary_unary(
+                '/lk.conferences.v1.ConferencesService/CreateConferenceByUser',
+                request_serializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceByUserRequest.SerializeToString,
+                response_deserializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceByUserResponse.FromString,
                 _registered_method=True)
         self.GetConferenceById = channel.unary_unary(
                 '/lk.conferences.v1.ConferencesService/GetConferenceById',
@@ -61,10 +61,10 @@ class ConferencesServiceStub:
                 request_serializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.UpdateConferenceDescriptionRequest.SerializeToString,
                 response_deserializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.UpdateConferenceDescriptionResponse.FromString,
                 _registered_method=True)
-        self.DeactivateConference = channel.unary_unary(
-                '/lk.conferences.v1.ConferencesService/DeactivateConference',
-                request_serializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceRequest.SerializeToString,
-                response_deserializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceResponse.FromString,
+        self.DeactivateConferenceByUser = channel.unary_unary(
+                '/lk.conferences.v1.ConferencesService/DeactivateConferenceByUser',
+                request_serializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceByUserRequest.SerializeToString,
+                response_deserializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceByUserResponse.FromString,
                 _registered_method=True)
         self.GetJoinTokenToActiveConference = channel.unary_unary(
                 '/lk.conferences.v1.ConferencesService/GetJoinTokenToActiveConference',
@@ -78,7 +78,7 @@ class ConferencesServiceServicer:
 
     """
 
-    def CreateConference(self, request, context):
+    def CreateConferenceByUser(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -108,7 +108,7 @@ class ConferencesServiceServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
-    def DeactivateConference(self, request, context):
+    def DeactivateConferenceByUser(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -123,10 +123,10 @@ class ConferencesServiceServicer:
 
 def add_ConferencesServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
-            'CreateConference': grpc.unary_unary_rpc_method_handler(
-                    servicer.CreateConference,
-                    request_deserializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceRequest.FromString,
-                    response_serializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceResponse.SerializeToString,
+            'CreateConferenceByUser': grpc.unary_unary_rpc_method_handler(
+                    servicer.CreateConferenceByUser,
+                    request_deserializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceByUserRequest.FromString,
+                    response_serializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceByUserResponse.SerializeToString,
             ),
             'GetConferenceById': grpc.unary_unary_rpc_method_handler(
                     servicer.GetConferenceById,
@@ -148,10 +148,10 @@ def add_ConferencesServiceServicer_to_server(servicer, server):
                     request_deserializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.UpdateConferenceDescriptionRequest.FromString,
                     response_serializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.UpdateConferenceDescriptionResponse.SerializeToString,
             ),
-            'DeactivateConference': grpc.unary_unary_rpc_method_handler(
-                    servicer.DeactivateConference,
-                    request_deserializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceRequest.FromString,
-                    response_serializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceResponse.SerializeToString,
+            'DeactivateConferenceByUser': grpc.unary_unary_rpc_method_handler(
+                    servicer.DeactivateConferenceByUser,
+                    request_deserializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceByUserRequest.FromString,
+                    response_serializer=lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceByUserResponse.SerializeToString,
             ),
             'GetJoinTokenToActiveConference': grpc.unary_unary_rpc_method_handler(
                     servicer.GetJoinTokenToActiveConference,
@@ -172,7 +172,7 @@ class ConferencesService:
     """
 
     @staticmethod
-    def CreateConference(request,
+    def CreateConferenceByUser(request,
             target,
             options=(),
             channel_credentials=None,
@@ -185,9 +185,9 @@ class ConferencesService:
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/lk.conferences.v1.ConferencesService/CreateConference',
-            lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceRequest.SerializeToString,
-            lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceResponse.FromString,
+            '/lk.conferences.v1.ConferencesService/CreateConferenceByUser',
+            lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceByUserRequest.SerializeToString,
+            lk_dot_conferences_dot_v1_dot_conferences__pb2.CreateConferenceByUserResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -307,7 +307,7 @@ class ConferencesService:
             _registered_method=True)
 
     @staticmethod
-    def DeactivateConference(request,
+    def DeactivateConferenceByUser(request,
             target,
             options=(),
             channel_credentials=None,
@@ -320,9 +320,9 @@ class ConferencesService:
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/lk.conferences.v1.ConferencesService/DeactivateConference',
-            lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceRequest.SerializeToString,
-            lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceResponse.FromString,
+            '/lk.conferences.v1.ConferencesService/DeactivateConferenceByUser',
+            lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceByUserRequest.SerializeToString,
+            lk_dot_conferences_dot_v1_dot_conferences__pb2.DeactivateConferenceByUserResponse.FromString,
             options,
             channel_credentials,
             insecure,

@@ -1,7 +1,7 @@
 import grpc
 from lk.conferences.v1.conferences_pb2 import (
-    CreateConferenceRequest, CreateConferenceResponse,
-    DeactivateConferenceRequest, DeactivateConferenceResponse,
+    CreateConferenceByUserRequest, CreateConferenceByUserResponse,
+    DeactivateConferenceByUserRequest, DeactivateConferenceByUserResponse,
     GetActiveConferenceByShortIdRequest, GetActiveConferenceByShortIdResponse,
     GetConferenceByIdRequest, GetConferenceByIdResponse,
     GetJoinTokenToActiveConferenceRequest, GetJoinTokenToActiveConferenceResponse,
@@ -19,14 +19,14 @@ from app.services.conference_service import ConferenceService
 # Обработчики gRPC-запросов сервиса конференций
 class ConferencesGrpcApi(ConferencesServiceServicer):
 
-    async def CreateConference(self, request: CreateConferenceRequest, context: grpc.aio.ServicerContext) -> CreateConferenceResponse:
+    async def CreateConferenceByUser(self, request: CreateConferenceByUserRequest, context: grpc.aio.ServicerContext) -> CreateConferenceByUserResponse:
         async with grpc_errors(context), SessionFactory() as session:
             conference_service = ConferenceService(session)
-            conference = await conference_service.create_conference(
-                owner_id=request.owner_id, name=request.name,
+            conference = await conference_service.create_conference_by_user(
+                owner_id=request.owner_id, started_by_id=request.started_by_id, name=request.name,
                 description=request.description if request.HasField("description") else "",
             )
-            return CreateConferenceResponse(conference=conference_response(conference))
+            return CreateConferenceByUserResponse(conference=conference_response(conference))
 
     async def GetConferenceById(self, request: GetConferenceByIdRequest, context: grpc.aio.ServicerContext) -> GetConferenceByIdResponse:
         async with grpc_errors(context), SessionFactory() as session:
@@ -57,11 +57,11 @@ class ConferencesGrpcApi(ConferencesServiceServicer):
             )
             return UpdateConferenceDescriptionResponse(conference=conference_response(conference))
 
-    async def DeactivateConference(self, request: DeactivateConferenceRequest, context: grpc.aio.ServicerContext) -> DeactivateConferenceResponse:
+    async def DeactivateConferenceByUser(self, request: DeactivateConferenceByUserRequest, context: grpc.aio.ServicerContext) -> DeactivateConferenceByUserResponse:
         async with grpc_errors(context), SessionFactory() as session:
             conference_service = ConferenceService(session)
-            conference = await conference_service.deactivate(user_id=request.user_id, conference_id=request.conference_id)
-            return DeactivateConferenceResponse(conference=conference_response(conference))
+            conference = await conference_service.deactivate_conference_by_user(user_id=request.user_id, conference_id=request.conference_id)
+            return DeactivateConferenceByUserResponse(conference=conference_response(conference))
 
     async def GetJoinTokenToActiveConference(self, request: GetJoinTokenToActiveConferenceRequest, context: grpc.aio.ServicerContext) -> GetJoinTokenToActiveConferenceResponse:
         async with grpc_errors(context), SessionFactory() as session:

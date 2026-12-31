@@ -37,25 +37,29 @@ Gateway не обращается к LiveKit напрямую и не подпи
 | POST | `/api/v1/auth/totp/confirm` | Подтверждение настройки, 200 |
 | POST | `/api/v1/auth/totp/verify` | Пара токенов после TOTP, 200 |
 | POST | `/api/v1/auth/totp/disable` | Пустой ответ, 204 |
-| POST | `/api/v1/conference/create-conference` | Данные созданной конференции, 201 |
+| POST | `/api/v1/conference/create-conference-by-user` | Данные созданной конференции, 201 |
 | GET | `/api/v1/conference/{conference_id}` | Конференция по UUID, 200 |
 | GET | `/api/v1/conference/by-short-id/{short_id}` | Активная конференция по короткому ID, 200 |
 | PATCH | `/api/v1/conference/{conference_id}/name` | Конференция с изменённым именем, 200 |
 | PATCH | `/api/v1/conference/{conference_id}/description` | Конференция с изменённым описанием, 200 |
-| POST | `/api/v1/conference/{conference_id}/deactivate` | Деактивированная конференция, 200 |
+| POST | `/api/v1/conference/{conference_id}/deactivate-by-user` | Деактивированная конференция, 200 |
 | POST | `/api/v1/conference/join-token` | Данные подключения, 200 |
+| POST | `/api/v1/conference/guests` | Новый гость и пара токенов приложения, 201 |
 
 Все семь операций конференций требуют `Authorization: Bearer <access_token>`.
-JWT в JSON больше не передаётся. Создание принимает `name` (1–255 символов после
+JWT в JSON больше не передаётся. Создание использует `ConferenceCreateByUserRequest`
+и принимает `name` (1–255 символов после
 удаления крайних пробелов) и необязательное `description`. Короткий ID генерирует
 микросервис Conference. Изменение имени принимает `name`, описания — `description`;
 пустая строка очищает описание. Получение по UUID и деактивация не требуют тела.
 Получение токена принимает `short_id`: строку ровно из 10 цифр, включая ведущие нули.
-Дополнительные поля, в том числе `owner_id`, `user_id`, `user_name` и `access_token`,
+Дополнительные поля, в том числе `owner_id`, `started_by_id`, `user_id`, `user_name` и `access_token`,
 в телах запросов отклоняются с 422.
 
 Ответ конференции — `ConferenceDetails`: `id`, `owner_id`, `short_id`, `name`,
-`description`, `is_active`, `created_at`, `updated_at`. Ответ подключения —
+`description`, `is_active`, `created_at`, `updated_at`, `started_at`, `manual_start`,
+`started_by_id`, `ended_at`, `manual_end`, `ended_by_id`. Время начала обязательно;
+время завершения и ID инициаторов могут быть `null`. Ответ подключения —
 `ConferenceJoinDetails`: `server_url`, `user_token`, `user_name`.
 Старые поля `room_name`, `room_sid`, `participant_token`, `participant_name`
 этими маршрутами больше не используются. Создание не подключает участника.
@@ -64,7 +68,11 @@ JWT в JSON больше не передаётся. Создание прини�
 владение при изменении и деактивации проверяет микросервис Conference.
 Существующий гость может получить данные и токен только своей конференции.
 Маршруты `/new-guest/create-conference` и `/new-guest/join-token` удалены.
-Новые гости через HTTP API конференций сейчас не создаются.
+Новый гость создаётся без авторизации через `POST /api/v1/conference/guests`:
+тело содержит `short_id` и `display_name` (1–100 символов после удаления крайних пробелов).
+Сначала проверяется существование активной конференции. Если она не найдена,
+возвращается 404 и гость не создаётся. Ответ — `GuestAccess` с полями `guest` и `tokens`.
+Для подключения полученный JWT передаётся в обычный `/conference/join-token`.
 
 Обработчики находятся в `http_api/conference_api.py`, схемы —
 `schemas/conference_schemas.py`, логика — `services/conference_service.py`.
@@ -81,7 +89,7 @@ refresh и logout используют refresh-токен из тела запр
 
 Контракт конференций изменён несовместимо. Фронтенд этим изменением не обновляется:
 его BFF должен передавать Bearer JWT, использовать `short_id`, `name` и новые поля
-ответа. Прежние сценарии нового гостя не имеют автоматической замены.
+ответа. Создание гостя для существующей конференции использует отдельный `/conference/guests`.
 
 ## gRPC-клиенты Users
 
@@ -125,7 +133,7 @@ async def login():
 Методы настройки и отключения TOTP передают чистый JWT в поле `access_token`
 protobuf-запроса, без префикса `Bearer`. `verify_login` передаёт
 `challenge_token` в protobuf-запросе и не требует JWT доступа.
-GuestService сохраняется как внутренний клиент Users; HTTP API конференций новых гостей не создаёт.
+GuestService создаёт гостя по запросу HTTP API конференций после проверки активной конференции.
 
 ## Сервисы
 
@@ -159,7 +167,8 @@ UUID и даты преобразуются в Python-типы, отсутств
 ошибки и не содержит значений по умолчанию, привязанных к Users.
 
 Проверка приглашений пока не реализована. JWT конференций проверяется gateway публичным ключом Users.
-HTTP-сценарии создания нового гостя удалены. Владелец TOTP-операции проверяется принимающей стороной Users.
+Создание нового гостя доступно только для существующей активной конференции.
+Владелец TOTP-операции проверяется принимающей стороной Users.
 
 ## Проверка
 
@@ -235,9 +244,17 @@ OpenTelemetry API на версии, совместимой с зафиксир�
 
 `grpc_clients/conference_grpc_client.py` содержит `ConferenceGrpcClient` для всех
 семи RPC из `common/proto/lk/conferences/v1/conferences.proto`:
-`create_conference`, `get_conference_by_id`, `get_active_conference_by_short_id`,
-`update_conference_name`, `update_conference_description`, `deactivate_conference`,
+`create_conference_by_user`, `get_conference_by_id`, `get_active_conference_by_short_id`,
+`update_conference_name`, `update_conference_description`, `deactivate_conference_by_user`,
 `get_join_token_to_active_conference`.
+
+Создание вызывает RPC `CreateConferenceByUser`, деактивация — `DeactivateConferenceByUser`.
+Сервис получает `owner_id` и `started_by_id` из `subject_id` проверенного JWT пользователя;
+ID инициатора не принимается от HTTP-клиента. HTTP-пути переименованы в
+`/create-conference-by-user` и `/{conference_id}/deactivate-by-user`.
+Входная схема создания — `ConferenceCreateByUserRequest`: поля `name` и `description`.
+Прежние пути удалены без совместимых алиасов. Для фронтенда требуется смена
+адресов этих двух запросов; сам фронтенд в рамках обновления не изменяется.
 
 `services/conference_service.py` содержит `ConferenceService`. Методы принимают
 `principal` и параметры операции. Входные HTTP-схемы должны проверять форму
@@ -265,7 +282,8 @@ JWT приложения и объект principal в protobuf-запрос не
 Ответы преобразуются в `ConferenceDetails` и `ConferenceJoinDetails`.
 Ошибки доступности, таймаута и некорректного ответа Conference переводятся
 в отдельные исключения gateway и HTTP-статусы 503, 504 и 502 соответственно.
-Все семь HTTP-операций конференций используют этот сервис и gRPC-контракт.
+Семь авторизованных HTTP-операций конференций используют этот сервис и gRPC-контракт.
+Публичное создание гостя сначала проверяет конференцию через этот контракт, затем вызывает GuestService.
 
 ## Запуск Gateway через Docker Compose
 

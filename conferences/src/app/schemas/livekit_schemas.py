@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
@@ -10,6 +11,10 @@ LiveKitIdentity = Annotated[
 LiveKitRoomName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255),
 ]
+
+
+class LiveKitGetConferenceIdsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
 
 # Обращение к комнате LiveKit
@@ -24,7 +29,7 @@ class LiveKitRoomCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     room_name: LiveKitRoomName
-    owner_id: LiveKitIdentity
+    conference_id: UUID
 
 
 # Получение токена подключения участника

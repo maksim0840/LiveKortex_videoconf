@@ -73,7 +73,7 @@ refresh-токен. Ошибки сети и 5xx сохраняют сессию
 
 Порядок обращений к Gateway:
 
-1. `POST /api/v1/conference/create-conference` с `{name, description}`.
+1. `POST /api/v1/conference/create-conference-by-user` с `{name, description}`.
 2. Из ответа `ConferenceDetails` берётся `short_id`, отдельный от UUID `id`.
 3. `POST /api/v1/conference/join-token` с `{short_id}`.
 4. Переход на `/rooms/<short_id>` и подключение SDK по `server_url` и `user_token`.
@@ -85,15 +85,24 @@ refresh-токен. Ошибки сети и 5xx сохраняют сессию
 `participantName`. Токен LiveKit хранится в памяти React и не попадает в URL.
 Спиннер остаётся на экране от начала создания до подключения LiveKit.
 
+Общий ответ `ConferenceDetails` также содержит `started_at`, `manual_start`,
+`started_by_id`, `ended_at`, `manual_end` и `ended_by_id`. Временные отметки —
+строки ISO 8601; `ended_at` и UUID инициаторов могут быть `null`. Эти поля,
+как и `owner_id`, задаёт сервер, в запрос создания они не включаются.
+
 Если получение токена не удалось после создания, повторная попытка использует
 сохранённый `short_id` и запрашивает только токен. Название и описание уже
 созданной конференции в этой форме доступны только для чтения. После 404 можно
 создать новую конференцию. При открытии ссылки или перезагрузке запрашивается
-новый токен существующей конференции. Отсутствие сессии открывает вход.
+новый токен существующей конференции. При отсутствии сессии открывается окно
+с именем гостя и возможностью войти в аккаунт.
 
-Создание нового гостя по имени новым API не предоставляется. Старые BFF-маршруты
-создания гостя удалены. Существующая активная гостевая сессия может получать токен
-своей конференции через общий join-token; постоянный аккаунт имеет приоритет,
+После ввода имени BFF `/api/conferences/guests` вызывает `/api/v1/conference/guests`
+с `display_name` и `short_id`. Gateway проверяет активную конференцию и создаёт гостя
+через Users. BFF хранит JWT и refresh-токен на сервере и устанавливает HttpOnly-cookie
+гостевой сессии. Затем браузер отдельно вызывает общий join-token.
+Существующая активная гостевая сессия повторно используется для своей конференции,
+в том числе после неудачной попытки подключения. Постоянный аккаунт имеет приоритет,
 если обе cookie присутствуют. Создавать конференции гость не может.
 
 Микрофон и камера изначально выключены. Для полного сценария должны работать
@@ -106,15 +115,16 @@ WebSocket-адресом LiveKit (`ws://` или `wss://`).
 Все перечисленные операции используют POST. В таблице пути Gateway указаны
 относительно `/api/v1`.
 
-| Запрос браузера               | Маршрут Gateway                 | JSON для Gateway                    |
-| ----------------------------- | ------------------------------- | ----------------------------------- |
-| `/api/auth/register`          | `/auth/register`                | `email`, `password`, `display_name` |
-| `/api/auth/login`             | `/auth/login`                   | `email`, `password`                 |
-| `/api/auth/totp/verify`       | `/auth/totp/verify`             | `challenge_token`, `code`           |
-| `/api/auth/refresh`           | `/auth/refresh`                 | `refresh_token`                     |
-| `/api/auth/logout`            | `/auth/logout`                  | `refresh_token`                     |
-| `/api/conferences/create`     | `/conference/create-conference` | `name`, `description`               |
-| `/api/conferences/join-token` | `/conference/join-token`        | `short_id`                          |
+| Запрос браузера               | Маршрут Gateway                         | JSON для Gateway                    |
+| ----------------------------- | --------------------------------------- | ----------------------------------- |
+| `/api/auth/register`          | `/auth/register`                        | `email`, `password`, `display_name` |
+| `/api/auth/login`             | `/auth/login`                           | `email`, `password`                 |
+| `/api/auth/totp/verify`       | `/auth/totp/verify`                     | `challenge_token`, `code`           |
+| `/api/auth/refresh`           | `/auth/refresh`                         | `refresh_token`                     |
+| `/api/auth/logout`            | `/auth/logout`                          | `refresh_token`                     |
+| `/api/conferences/create`     | `/conference/create-conference-by-user` | `name`, `description`               |
+| `/api/conferences/guests`     | `/conference/guests`                    | `display_name`, `short_id`          |
+| `/api/conferences/join-token` | `/conference/join-token`                | `short_id`                          |
 
 BFF принимает те же поля конференции и добавляет Bearer JWT из серверной сессии.
 `GET /api/auth/session` проверяет BFF-сессию и при необходимости вызывает refresh;
@@ -123,7 +133,9 @@ BFF принимает те же поля конференции и добавл
 использует явный POST join-token.
 
 Методы получения, редактирования и деактивации конференций пока не подключены
-к интерфейсу. Настройка, подтверждение и отключение TOTP также не подключены.
+к интерфейсу. Актуальный маршрут деактивации Gateway —
+`POST /api/v1/conference/{conference_id}/deactivate-by-user` без тела запроса.
+Настройка, подтверждение и отключение TOTP также не подключены.
 
 ## Проверки
 

@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
       request.cookies.get(SESSION_COOKIE)?.value ?? '',
       (accessToken) =>
         gatewayPost(
-          'conference/create-conference',
+          'conference/create-conference-by-user',
           {
             name: body.name.trim(),
             description: body.description ?? null,

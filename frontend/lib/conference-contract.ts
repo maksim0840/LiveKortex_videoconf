@@ -11,6 +11,12 @@ export type ConferenceDetails = {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  started_at: string;
+  manual_start: boolean;
+  started_by_id: string | null;
+  ended_at: string | null;
+  manual_end: boolean;
+  ended_by_id: string | null;
 };
 
 export type ConferenceJoinDetails = {
@@ -23,23 +29,36 @@ export function isShortId(value: unknown): value is string {
   return typeof value === 'string' && /^[0-9]{10}$/.test(value);
 }
 
+function isUuid(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+  );
+}
+
+function isDateTime(value: unknown): value is string {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value));
+}
+
 export function isConferenceDetails(value: unknown): value is ConferenceDetails {
   const data = value as Partial<ConferenceDetails> | null;
   return !!(
     data &&
-    typeof data.id === 'string' &&
-    data.id &&
-    typeof data.owner_id === 'string' &&
-    data.owner_id &&
+    isUuid(data.id) &&
+    isUuid(data.owner_id) &&
     isShortId(data.short_id) &&
     typeof data.name === 'string' &&
     data.name.trim() &&
     (data.description === null || typeof data.description === 'string') &&
     typeof data.is_active === 'boolean' &&
-    typeof data.created_at === 'string' &&
-    Number.isFinite(Date.parse(data.created_at)) &&
-    typeof data.updated_at === 'string' &&
-    Number.isFinite(Date.parse(data.updated_at))
+    isDateTime(data.created_at) &&
+    isDateTime(data.updated_at) &&
+    isDateTime(data.started_at) &&
+    typeof data.manual_start === 'boolean' &&
+    (data.started_by_id === null || isUuid(data.started_by_id)) &&
+    (data.ended_at === null || isDateTime(data.ended_at)) &&
+    typeof data.manual_end === 'boolean' &&
+    (data.ended_by_id === null || isUuid(data.ended_by_id))
   );
 }
 

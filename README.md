@@ -249,7 +249,10 @@ Nginx обслуживает HTTP API и WebSocket-сигнализацию. А�
 не через этот HTTP-прокси: для текущей конфигурации LiveKit снаружи нужны
 `7881/TCP` и `7882/UDP`. Медиа используют шифрование WebRTC, даже когда внутренний
 управляющий API работает по HTTP. Убедитесь, что LiveKit сообщает клиентам
-доступный публичный IP (`rtc.use_external_ip: true` уже задан в его Compose).
+доступный публичный IP: для публичного сервера задайте
+`LIVEKIT_USE_EXTERNAL_IP=true` и `LIVEKIT_ENABLE_LOOPBACK_CANDIDATE=false`
+в `livekit_server/.env`. По умолчанию Compose использует локальные адреса
+и loopback для разработки на одном компьютере.
 
 Не открывайте в интернет `3000`, `3001`, `50051`, `5433` и `7880`. Первые четыре
 Compose публикуют только на loopback. LiveKit использует host networking и слушает

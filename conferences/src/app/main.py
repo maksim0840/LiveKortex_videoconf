@@ -17,8 +17,11 @@ async def serve() -> None:
         if not server.add_insecure_port(address):
             raise RuntimeError("Cannot bind Conferences gRPC server")
         await server.start()
+
         print(f"Conferences gRPC listening on {address}", flush=True)
         await server.wait_for_termination()
+
+    # Завршение (выполняется при termination)
     finally:
         await server.stop(grace=5)
         await engine.dispose()

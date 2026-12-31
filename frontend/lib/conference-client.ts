@@ -46,6 +46,14 @@ export async function joinConference(shortId: string): Promise<ConnectionDetails
   return data;
 }
 
+export async function createGuestAndJoinConference(
+  displayName: string,
+  shortId: string,
+): Promise<ConnectionDetails> {
+  await request('/api/conferences/guests', { display_name: displayName, short_id: shortId });
+  return joinConference(shortId);
+}
+
 export async function prepareConference(
   shortId: string | null,
   onCreated: (shortId: string) => void,

@@ -80,7 +80,7 @@ export class ConferenceApi {
   }
 
   async createConference(input: ConferenceCreateInput): Promise<ConferenceDetails> {
-    return (await this.request('/api/v1/conference/create-conference', input)).json();
+    return (await this.request('/api/v1/conference/create-conference-by-user', input)).json();
   }
 
   async getJoinToken(shortId: string): Promise<ConferenceJoinDetails> {

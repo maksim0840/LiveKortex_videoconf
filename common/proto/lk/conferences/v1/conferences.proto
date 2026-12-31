@@ -16,6 +16,12 @@ message Conference {
   bool is_active = 6;
   google.protobuf.Timestamp created_at = 7;
   google.protobuf.Timestamp updated_at = 8;
+  google.protobuf.Timestamp started_at = 9;
+  bool manual_start = 10;
+  optional string started_by_id = 11;
+  google.protobuf.Timestamp ended_at = 12;
+  bool manual_end = 13;
+  optional string ended_by_id = 14;
 }
 
 message ConferenceConnectionDetails {
@@ -27,10 +33,11 @@ message ConferenceConnectionDetails {
 
 // ===== Запросы сервису conferences =====
 
-message CreateConferenceRequest {
+message CreateConferenceByUserRequest {
   string owner_id = 1;
-  string name = 2;
-  optional string description = 3;
+  string started_by_id = 2;
+  string name = 3;
+  optional string description = 4;
 }
 
 message GetConferenceByIdRequest {
@@ -53,7 +60,7 @@ message UpdateConferenceDescriptionRequest {
   string description = 3;
 }
 
-message DeactivateConferenceRequest {
+message DeactivateConferenceByUserRequest {
   string user_id = 1;
   string conference_id = 2;
 }
@@ -67,7 +74,7 @@ message GetJoinTokenToActiveConferenceRequest {
 
 // ===== Ответы от сервиса conferences =====
 
-message CreateConferenceResponse {
+message CreateConferenceByUserResponse {
   Conference conference = 1;
 }
 
@@ -87,7 +94,7 @@ message UpdateConferenceDescriptionResponse {
   Conference conference = 1;
 }
 
-message DeactivateConferenceResponse {
+message DeactivateConferenceByUserResponse {
   Conference conference = 1;
 }
 
@@ -99,11 +106,11 @@ message GetJoinTokenToActiveConferenceResponse {
 // ===== Сервис (gRPC api) =====
 
 service ConferencesService {
-  rpc CreateConference(CreateConferenceRequest) returns (CreateConferenceResponse);
+  rpc CreateConferenceByUser(CreateConferenceByUserRequest) returns (CreateConferenceByUserResponse);
   rpc GetConferenceById(GetConferenceByIdRequest) returns (GetConferenceByIdResponse);
   rpc GetActiveConferenceByShortId(GetActiveConferenceByShortIdRequest) returns (GetActiveConferenceByShortIdResponse);
   rpc UpdateConferenceName(UpdateConferenceNameRequest) returns (UpdateConferenceNameResponse);
   rpc UpdateConferenceDescription(UpdateConferenceDescriptionRequest) returns (UpdateConferenceDescriptionResponse);
-  rpc DeactivateConference(DeactivateConferenceRequest) returns (DeactivateConferenceResponse);
+  rpc DeactivateConferenceByUser(DeactivateConferenceByUserRequest) returns (DeactivateConferenceByUserResponse);
   rpc GetJoinTokenToActiveConference(GetJoinTokenToActiveConferenceRequest) returns (GetJoinTokenToActiveConferenceResponse);
 }

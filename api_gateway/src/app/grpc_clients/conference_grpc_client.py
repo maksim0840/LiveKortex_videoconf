@@ -1,7 +1,7 @@
 import grpc
 from lk.conferences.v1.conferences_pb2 import (
-    CreateConferenceRequest, CreateConferenceResponse,
-    DeactivateConferenceRequest, DeactivateConferenceResponse,
+    CreateConferenceByUserRequest, CreateConferenceByUserResponse,
+    DeactivateConferenceByUserRequest, DeactivateConferenceByUserResponse,
     GetActiveConferenceByShortIdRequest, GetActiveConferenceByShortIdResponse,
     GetConferenceByIdRequest, GetConferenceByIdResponse,
     GetJoinTokenToActiveConferenceRequest, GetJoinTokenToActiveConferenceResponse,
@@ -19,12 +19,12 @@ class ConferenceGrpcClient:
         self.stub = ConferencesServiceStub(channel)
         self.timeout = timeout
 
-    async def create_conference(self, *, owner_id: str, name: str, description: str | None = None) -> CreateConferenceResponse:
+    async def create_conference_by_user(self, *, owner_id: str, started_by_id: str, name: str, description: str | None = None) -> CreateConferenceByUserResponse:
         async with conference_errors():
-            request = CreateConferenceRequest(owner_id=owner_id, name=name)
+            request = CreateConferenceByUserRequest(owner_id=owner_id, started_by_id=started_by_id, name=name)
             if description is not None:
                 request.description = description
-            return await self.stub.CreateConference(request, timeout=self.timeout)
+            return await self.stub.CreateConferenceByUser(request, timeout=self.timeout)
 
     async def get_conference_by_id(self, *, conference_id: str) -> GetConferenceByIdResponse:
         async with conference_errors():
@@ -46,10 +46,10 @@ class ConferenceGrpcClient:
             request = UpdateConferenceDescriptionRequest(user_id=user_id, conference_id=conference_id, description=description)
             return await self.stub.UpdateConferenceDescription(request, timeout=self.timeout)
 
-    async def deactivate_conference(self, *, user_id: str, conference_id: str) -> DeactivateConferenceResponse:
+    async def deactivate_conference_by_user(self, *, user_id: str, conference_id: str) -> DeactivateConferenceByUserResponse:
         async with conference_errors():
-            request = DeactivateConferenceRequest(user_id=user_id, conference_id=conference_id)
-            return await self.stub.DeactivateConference(request, timeout=self.timeout)
+            request = DeactivateConferenceByUserRequest(user_id=user_id, conference_id=conference_id)
+            return await self.stub.DeactivateConferenceByUser(request, timeout=self.timeout)
 
     async def get_join_token_to_active_conference(self, *, user_id: str, user_name: str, short_id: str) -> GetJoinTokenToActiveConferenceResponse:
         async with conference_errors():

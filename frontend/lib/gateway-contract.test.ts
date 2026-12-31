@@ -60,7 +60,7 @@ describe.skipIf(process.env.GATEWAY_CONTRACT_CHECK !== '1')('actual Gateway cont
       '/api/v1/auth/totp/verify': [200, tokens],
       '/api/v1/auth/refresh': [200, tokens],
       '/api/v1/auth/logout': [204, null],
-      '/api/v1/conference/create-conference': [201, conference],
+      '/api/v1/conference/create-conference-by-user': [201, conference],
       '/api/v1/conference/join-token': [200, connection],
     };
     vi.stubGlobal(

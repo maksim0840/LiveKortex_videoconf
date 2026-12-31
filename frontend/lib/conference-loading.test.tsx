@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CreateConferenceButton } from './CreateConferenceButton';
 import { ClientApiError } from './auth-client';
 import { LoginDialog } from './LoginDialog';
+import { GuestDialog } from './GuestDialog';
 import { PageClientImpl } from '../app/rooms/[roomName]/PageClientImpl';
 
 const state = vi.hoisted(() => ({
@@ -17,6 +18,7 @@ const state = vi.hoisted(() => ({
   reload: vi.fn(),
   prepareConference: vi.fn(),
   joinConference: vi.fn(),
+  createGuestAndJoinConference: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: state.push }) }));
@@ -33,6 +35,7 @@ vi.mock('./ConferenceProvider', () => ({
 vi.mock('./conference-client', () => ({
   prepareConference: state.prepareConference,
   joinConference: state.joinConference,
+  createGuestAndJoinConference: state.createGuestAndJoinConference,
 }));
 vi.mock('@livekit/components-react', () => ({
   LiveKitRoom: ({ children }: { children: ReactNode }) => createElement('div', null, children),
@@ -204,14 +207,64 @@ describe('conference loading screens', () => {
     expect(state.prepareConference).not.toHaveBeenCalled();
   });
 
-  it('requests login after a 401 and never offers new guest creation', async () => {
+  it('offers guest name entry after a 401 with an option to sign in', async () => {
     state.user = null;
     state.joinConference.mockRejectedValue(new ClientApiError(401, 'Войдите снова.'));
     await act(async () => {
       view = create(page());
     });
-    expect(view.root.findByType(LoginDialog).props.open).toBe(true);
-    expect(view.root.findAllByProps({ name: 'displayName' })).toHaveLength(0);
+    expect(view.root.findByType(LoginDialog).props.open).toBe(false);
+    expect(view.root.findByType(GuestDialog).props.open).toBe(true);
+    expect(view.root.findAllByProps({ name: 'displayName' })).toHaveLength(1);
     expect(view.root.findAllByProps({ role: 'status' })).toHaveLength(0);
+    act(() => view.root.findByType(GuestDialog).props.onSignIn());
+    expect(view.root.findByType(GuestDialog).props.open).toBe(false);
+    expect(view.root.findByType(LoginDialog).props.open).toBe(true);
+    act(() => view.root.findByType(LoginDialog).props.onClose());
+    expect(view.root.findByType(GuestDialog).props.open).toBe(true);
+  });
+
+  it('creates a guest from the entered name and keeps loading until LiveKit connects', async () => {
+    state.user = null;
+    state.joinConference.mockRejectedValue(new ClientApiError(401, 'Войдите снова.'));
+    const request = deferred<typeof details>();
+    state.createGuestAndJoinConference.mockReturnValue(request.promise);
+    await act(async () => {
+      view = create(page());
+    });
+    let submitting: Promise<void>;
+    act(() => {
+      submitting = view.root.findByType(GuestDialog).props.onContinue('Guest');
+    });
+    expect(state.createGuestAndJoinConference).toHaveBeenCalledWith('Guest', details.roomName);
+    expect(view.root.findAllByProps({ role: 'status' })).toHaveLength(1);
+    act(() => {
+      void view.root.findByType(GuestDialog).props.onContinue('Duplicate');
+    });
+    expect(state.createGuestAndJoinConference).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      request.resolve(details);
+      await submitting;
+    });
+    expect(view.root.findByType(GuestDialog).props.open).toBe(false);
+    expect(view.root.findAllByProps({ role: 'status' })).toHaveLength(1);
+    state.connectionState = 'connected';
+    act(() => view.update(page()));
+    expect(view.root.findAllByProps({ 'data-conference': true })).toHaveLength(1);
+  });
+
+  it('keeps guest entry open and reports creation failures', async () => {
+    state.user = null;
+    state.joinConference.mockRejectedValue(new ClientApiError(401, 'Войдите снова.'));
+    state.createGuestAndJoinConference.mockRejectedValue(
+      new ClientApiError(404, 'Конференция не найдена.'),
+    );
+    await act(async () => {
+      view = create(page());
+    });
+    await act(async () => view.root.findByType(GuestDialog).props.onContinue('Guest'));
+    expect(view.root.findByType(GuestDialog).props.open).toBe(true);
+    expect(view.root.findByType(GuestDialog).props.pending).toBe(false);
+    expect(view.root.findByType(GuestDialog).props.error).toBe('Конференция не найдена.');
   });
 });
